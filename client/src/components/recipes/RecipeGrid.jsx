@@ -1,0 +1,2 @@
+import RecipeCard from './RecipeCard.jsx';import EmptyState from '../EmptyState.jsx';import Loading from '../Loading.jsx';
+export default function RecipeGrid({recipes=[],loading=false,renderActions,renderExtra}){if(loading)return <Loading/>;if(!recipes.length)return <EmptyState title="Chưa có công thức"/>;return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{recipes.map(r=><RecipeCard key={r._id} recipe={r} actions={renderActions?.(r)} extra={renderExtra?.(r)}/>)}</div>;}
