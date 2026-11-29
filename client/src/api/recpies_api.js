@@ -1,0 +1,2 @@
+import {api} from './client.js';
+export const recipesApi={list:(params={})=>api(`/recipes?${new URLSearchParams(params)}`),get:id=>api(`/recipes/${id}`),mine:(params={})=>api(`/recipes/mine?${new URLSearchParams(params)}`),create:payload=>api('/recipes',{method:'POST',body:payload}),update:(id,payload)=>api(`/recipes/${id}`,{method:'PUT',body:payload}),remove:id=>api(`/recipes/${id}`,{method:'DELETE'}),adminList:(params={})=>api(`/admin/recipes?${new URLSearchParams(params)}`),adminSetStatus:(id,payload)=>api(`/admin/recipes/${id}/status`,{method:'PATCH',body:payload})};
