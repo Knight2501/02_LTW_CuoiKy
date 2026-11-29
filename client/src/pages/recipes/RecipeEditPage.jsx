@@ -1,0 +1,1 @@
+import {useParams} from 'react-router-dom';import RecipeForm from '../../components/recipes/RecipeForm.jsx';export default function RecipeEditPage(){const {id}=useParams();return <main className="px-4 py-8"><RecipeForm recipeId={id}/></main>;}
