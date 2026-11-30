@@ -1,14 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Proxy để client gọi /api và /uploads mà không vướng CORS khi dev
+// Client gọi API trực tiếp qua VITE_API_URL (server bật CORS theo CLIENT_ORIGIN)
 export default defineConfig({
   plugins: [react()],
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': 'http://localhost:5000',
-      '/uploads': 'http://localhost:5000',
-    },
-  },
+  server: { port: 5173 },
 });
