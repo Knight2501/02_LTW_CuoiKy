@@ -1,42 +1,91 @@
+// client/src/context/AuthContext.jsx
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api } from '../api/client.js';
+import { authApi } from '../api/auth.api.js';
 
+const TOKEN_KEY = 'rb_token';
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('token')));
+  // Có token thì phải chờ authApi.me() xong mới biết đã đăng nhập hay chưa
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
-  // Khôi phục phiên đăng nhập khi F5
-  useEffect(() => {
-    if (!localStorage.getItem('token')) return;
-    api('/auth/me')
-      .then(({ user: u }) => setUser(u))
-      .catch(() => localStorage.removeItem('token'))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const handleAuth = useCallback(({ token, user: u }) => {
-    localStorage.setItem('token', token);
-    setUser(u);
-    return u;
-  }, []);
-
-  const login = useCallback(
-    async (email, password) => handleAuth(await api('/auth/login', { method: 'POST', body: { email, password } })),
-    [handleAuth]
-  );
-  const register = useCallback(
-    async (form) => handleAuth(await api('/auth/register', { method: 'POST', body: form })),
-    [handleAuth]
-  );
   const logout = useCallback(() => {
-    localStorage.removeItem('token');
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  // Khôi phục phiên đăng nhập khi F5
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      setLoading(false);
+      return undefined;
+    }
+    let cancelled = false;
+    authApi
+      .me()
+      .then(({ data }) => {
+        if (!cancelled) setUser(data.user);
+      })
+      .catch((err) => {
+        // 401: http.js đã xóa token + phát rb:unauthorized. Lỗi mạng: giữ token, thử lại lần sau
+        if (!cancelled && err.status === 401) logout();
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [logout]);
+
+  // Token hết hạn / bị từ chối ở bất kỳ request nào -> tự đăng xuất
+  useEffect(() => {
+    window.addEventListener('rb:unauthorized', logout);
+    return () => window.removeEventListener('rb:unauthorized', logout);
+  }, [logout]);
+
+  const saveSession = useCallback(({ data }) => {
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const login = useCallback(
+    async (email, password) => saveSession(await authApi.login({ email, password })),
+    [saveSession]
+  );
+
+  const register = useCallback(
+    async ({ name, email, password }) => saveSession(await authApi.register({ name, email, password })),
+    [saveSession]
+  );
+
+  const value = useMemo(
+    () => ({
+      user,
+      token,
+      isAuthenticated: Boolean(user),
+      isAdmin: user?.role === 'admin',
+      loading,
+      login,
+      register,
+      logout,
+      updateUser: setUser,
+    }),
+    [user, token, loading, login, register, logout]
+  );
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = () => useContext(AuthContext);
+const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth phải được dùng bên trong <AuthProvider>');
+  return ctx;
+};
+
+export { AuthProvider, useAuth };

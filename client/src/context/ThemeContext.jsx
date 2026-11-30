@@ -1,20 +1,28 @@
-import { createContext, useContext, useEffect, useMemo } from 'react';
-import { useLocalStorage } from '../hooks/useLocalStorage.js';
+// client/src/context/ThemeContext.jsx
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import useLocalStorage from '../hooks/useLocalStorage.js';
 
 const ThemeContext = createContext(null);
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useLocalStorage('theme', 'light');
+const ThemeProvider = ({ children }) => {
+  const [stored, setStored] = useLocalStorage('rb_theme', 'light');
+  const theme = stored === 'dark' ? 'dark' : 'light';
 
+  // Tailwind darkMode: 'class' -> bật/tắt class "dark" trên <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  const value = useMemo(
-    () => ({ theme, toggle: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) }),
-    [theme, setTheme]
-  );
+  const toggleTheme = useCallback(() => setStored((t) => (t === 'dark' ? 'light' : 'dark')), [setStored]);
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
-export const useTheme = () => useContext(ThemeContext);
+const useTheme = () => {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error('useTheme phải được dùng bên trong <ThemeProvider>');
+  return ctx;
+};
+
+export { ThemeProvider, useTheme };

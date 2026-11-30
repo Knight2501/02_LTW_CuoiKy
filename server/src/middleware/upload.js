@@ -1,26 +1,27 @@
+// server/src/middleware/upload.js
 import multer from 'multer';
-import path from 'path';
-import crypto from 'crypto';
-import { HttpError } from '../utils/httpError.js';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { HttpError } from '../utils/HttpError.js';
 
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads'); // server/uploads
+const MIME_TO_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
+const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
 
 const storage = multer.diskStorage({
-  destination: 'uploads/',
-  filename: (req, file, cb) =>
-    cb(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
+  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  // Tên file ngẫu nhiên; đuôi lấy theo mimetype đã kiểm tra, không tin tên gốc
+  filename: (_req, file, cb) => cb(null, `${crypto.randomUUID()}${MIME_TO_EXT[file.mimetype]}`),
 });
 
-export const upload = multer({
-  storage,
-  limits: { fileSize: 2 * 1024 * 1024 },
-  fileFilter: (req, file, cb) =>
-    ALLOWED.includes(file.mimetype)
-      ? cb(null, true)
-      : cb(new HttpError(400, 'Chỉ chấp nhận ảnh JPG, PNG, WEBP')),
-});
+const fileFilter = (_req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (MIME_TO_EXT[file.mimetype] && ALLOWED_EXT.includes(ext)) return cb(null, true);
+  const message = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP';
+  return cb(new HttpError(400, 'VALIDATION_ERROR', message, [{ field: 'image', message }]));
+};
 
-export const recipeUpload = upload.fields([
-  { name: 'image', maxCount: 1 },
-  { name: 'stepImages', maxCount: 20 },
-]);
+export const uploadImage = multer({ storage, fileFilter, limits: { fileSize: MAX_SIZE } }).single('image');
