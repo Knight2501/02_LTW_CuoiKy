@@ -1,4 +1,7 @@
+// client/src/store/index.js
 import { configureStore } from '@reduxjs/toolkit';
-import menuReducer from './menuSlice.js';
+import mealPlanReducer from './mealPlanSlice.js';
 
-export const store = configureStore({ reducer: { menu: menuReducer } });
+export const store = configureStore({
+  reducer: { mealPlan: mealPlanReducer },
+});
