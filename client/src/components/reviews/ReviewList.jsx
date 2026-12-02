@@ -1,6 +1,19 @@
 // client/src/components/reviews/ReviewList.jsx
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import ReviewItem from './ReviewItem.jsx';
+import EmptyState from '../common/EmptyState.jsx';
 
-const ReviewList = () => <div>TODO</div>;
+// canDeleteReview(review) -> boolean
+const ReviewList = ({ reviews = [], canDeleteReview, onDelete }) => {
+  if (reviews.length === 0) return <EmptyState title="Chưa có đánh giá nào" description="Hãy là người đầu tiên đánh giá món này." />;
+  return (
+    <ul className="space-y-3">
+      {reviews.map((review) => (
+        <li key={review._id}>
+          <ReviewItem review={review} canDelete={canDeleteReview?.(review)} onDelete={onDelete} />
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 export default ReviewList;

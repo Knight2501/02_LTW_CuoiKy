@@ -1,7 +1,15 @@
 // client/src/routes/c.routes.jsx
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import SearchByIngredientPage from '../pages/search/SearchByIngredientPage.jsx';
+import FavoritesPage from '../pages/favorites/FavoritesPage.jsx';
+import AdminReviewsPage from '../pages/admin/AdminReviewsPage.jsx';
+import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx';
 
-// Mỗi file route bắt buộc export đúng 3 mảng (rỗng cũng phải là []). Admin: đường dẫn tương đối, không có /admin.
-export const publicRoutes = [];
-export const memberRoutes = [];
-export const adminRoutes = [];
+export const publicRoutes = [{ path: 'search', element: <SearchByIngredientPage /> }];
+
+export const memberRoutes = [{ path: 'favorites', element: <FavoritesPage /> }];
+
+// Đường dẫn admin khai báo tương đối: trang /admin là route index
+export const adminRoutes = [
+  { index: true, element: <AdminDashboardPage /> },
+  { path: 'reviews', element: <AdminReviewsPage /> },
+];

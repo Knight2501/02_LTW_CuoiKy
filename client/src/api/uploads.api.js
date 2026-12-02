@@ -1,5 +1,5 @@
 // client/src/api/uploads.api.js
-// [STUB Phase 0] Chủ sở hữu: B (Công thức). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+// Chủ sở hữu: B (Công thức)
 import { http } from './http.js';
 
 export const uploadsApi = {

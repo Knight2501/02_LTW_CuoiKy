@@ -1,7 +1,21 @@
 // client/src/routes/d.routes.jsx
-// [STUB Phase 0] Chủ sở hữu: D (Thực đơn/Tích hợp). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import HomePage from '../pages/home/HomePage.jsx';
+import MealPlanLayout from '../components/mealplan/MealPlanLayout.jsx';
+import MealPlanPage from '../pages/mealplan/MealPlanPage.jsx';
+import ShoppingListPage from '../pages/mealplan/ShoppingListPage.jsx';
 
-// Mỗi file route bắt buộc export đúng 3 mảng (rỗng cũng phải là []). Admin: đường dẫn tương đối, không có /admin.
-export const publicRoutes = [];
-export const memberRoutes = [];
+export const publicRoutes = [{ index: true, element: <HomePage /> }];
+
+// /meal-plan bọc bởi MealPlanLayout (có <Outlet />): index = MealPlanPage, shopping-list = ShoppingListPage
+export const memberRoutes = [
+  {
+    path: 'meal-plan',
+    element: <MealPlanLayout />,
+    children: [
+      { index: true, element: <MealPlanPage /> },
+      { path: 'shopping-list', element: <ShoppingListPage /> },
+    ],
+  },
+];
+
 export const adminRoutes = [];

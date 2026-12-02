@@ -1,5 +1,20 @@
 // client/src/utils/shoppingList.js
-// [STUB Phase 0] Chủ sở hữu: D (Thực đơn/Tích hợp). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+// Gộp nguyên liệu của cả tuần theo (name + unit).
+// Số lượng = ingredient.quantity × (item.servings / recipe.servings), làm tròn 2 chữ số, sắp theo tên.
+export const buildShoppingList = (items = []) => {
+  const merged = items.reduce((acc, item) => {
+    const recipe = item.recipe;
+    if (!recipe || !recipe.servings) return acc;
+    const ratio = item.servings / recipe.servings;
+    (recipe.ingredients ?? []).forEach(({ name, unit = '', quantity }) => {
+      const key = `${name}|${unit}`;
+      const current = acc[key] ?? { name, unit, quantity: 0 };
+      acc[key] = { ...current, quantity: current.quantity + quantity * ratio };
+    });
+    return acc;
+  }, {});
 
-// Stub: D cài đặt bằng reduce, gộp theo name + unit (CONTRACT §8.5)
-export const buildShoppingList = (_items) => [];
+  return Object.values(merged)
+    .map((entry) => ({ ...entry, quantity: Math.round(entry.quantity * 100) / 100 }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi') || a.unit.localeCompare(b.unit, 'vi'));
+};
