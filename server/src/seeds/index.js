@@ -1,5 +1,5 @@
 // server/src/seeds/index.js
-// [STUB Phase 0] Chủ sở hữu: D (runner mục 10). A viết khung chạy được để seed của A kiểm thử được; D ghi đè khi cần.
+// Chủ sở hữu: D — runner theo CONTRACT §10: xóa sạch 6 collection rồi seed theo thứ tự cố định.
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import User from '../models/User.js';

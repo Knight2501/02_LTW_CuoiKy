@@ -1,8 +1,13 @@
 // server/src/routes/adminRecipes.routes.js
-// [STUB Phase 0] Chủ sở hữu: B (Công thức). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
 import { Router } from 'express';
+import { adminListRecipes, adminSetStatus } from '../controllers/adminRecipes.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { adminListQuerySchema, statusSchema } from '../validators/recipe.validator.js';
 
 const router = Router();
-// TODO: khai báo đường dẫn ĐẦY ĐỦ sau /api (ví dụ router.get('/recipes', ...))
+
+router.get('/admin/recipes', requireAuth, requireRole('admin'), validate(adminListQuerySchema, 'query'), adminListRecipes);
+router.patch('/admin/recipes/:id/status', requireAuth, requireRole('admin'), validate(statusSchema), adminSetStatus);
 
 export default router;

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Biến môi trường thật (CONTRACT §2.2)
+.env
