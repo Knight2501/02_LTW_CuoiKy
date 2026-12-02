@@ -1,4 +1,21 @@
 // server/src/validators/review.validator.js
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import { z } from 'zod';
 
-export {};
+// POST /api/recipes/:recipeId/reviews — rating nguyên 1–5; comment ≤ 1000
+export const createReviewSchema = z.object({
+  rating: z
+    .number({ message: 'Điểm đánh giá phải là số từ 1 đến 5' })
+    .int('Điểm đánh giá phải là số nguyên')
+    .min(1, 'Điểm đánh giá tối thiểu là 1')
+    .max(5, 'Điểm đánh giá tối đa là 5'),
+  comment: z
+    .string({ message: 'Bình luận không hợp lệ' })
+    .trim()
+    .max(1000, 'Bình luận tối đa 1000 ký tự')
+    .optional(),
+});
+
+// PATCH /api/admin/reviews/:id/hidden — isHidden phải là boolean
+export const setReviewHiddenSchema = z.object({
+  isHidden: z.boolean({ message: 'isHidden phải là true hoặc false' }),
+});

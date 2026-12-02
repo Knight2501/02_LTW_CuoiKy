@@ -1,8 +1,19 @@
 // server/src/routes/favorites.routes.js
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
-import { Router } from 'express';
+import express from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import {
+  addFavorite,
+  listFavoriteIds,
+  listFavorites,
+  removeFavorite,
+} from '../controllers/favorites.controller.js';
 
-const router = Router();
-// TODO: khai báo đường dẫn ĐẦY ĐỦ sau /api (ví dụ router.get('/recipes', ...))
+const router = express.Router();
+
+// Tất cả đều cần đăng nhập. `/favorites/ids` khai báo trước các route có `:recipeId`.
+router.get('/favorites', requireAuth, listFavorites);
+router.get('/favorites/ids', requireAuth, listFavoriteIds);
+router.post('/favorites/:recipeId', requireAuth, addFavorite);
+router.delete('/favorites/:recipeId', requireAuth, removeFavorite);
 
 export default router;
