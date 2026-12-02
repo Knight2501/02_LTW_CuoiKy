@@ -1,8 +1,12 @@
 // server/src/routes/search.routes.js
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
-import { Router } from 'express';
+import express from 'express';
+import { validate } from '../middleware/validate.js';
+import { searchRecipes } from '../controllers/search.controller.js';
+import { searchRecipesQuerySchema } from '../validators/search.validator.js';
 
-const router = Router();
-// TODO: khai báo đường dẫn ĐẦY ĐỦ sau /api (ví dụ router.get('/recipes', ...))
+const router = express.Router();
+
+// Public: tìm công thức theo nguyên liệu
+router.get('/search/recipes', validate(searchRecipesQuerySchema, 'query'), searchRecipes);
 
 export default router;
