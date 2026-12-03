@@ -1,6 +1,7 @@
 // client/src/utils/format.js
-export const API_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
-export const resolveImageUrl = (url) => (!url ? '/placeholder-recipe.svg' : url.startsWith('http') ? url : `${API_ORIGIN}${url}`);
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
+export const resolveImageUrl = (url) =>
+  !url ? `${import.meta.env.BASE_URL}placeholder-recipe.svg` : url.startsWith('http') ? url : `${API_ORIGIN}${url}`;
 
 // 90 -> "1 giờ 30 phút"; 45 -> "45 phút"; 120 -> "2 giờ"
 export const formatMinutes = (m) => {
