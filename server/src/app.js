@@ -22,6 +22,14 @@ for (const file of files) {
   app.use('/api', mod.default); // mỗi file route tự khai báo đường dẫn đầy đủ sau /api
 }
 
+const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
+
 app.use(notFound);
 app.use(errorHandler);
 export default app;
