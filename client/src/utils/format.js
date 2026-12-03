@@ -1,5 +1,5 @@
 // client/src/utils/format.js
-export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
 export const resolveImageUrl = (url) =>
   !url ? `${import.meta.env.BASE_URL}placeholder-recipe.svg` : url.startsWith('http') ? url : `${API_ORIGIN}${url}`;
 
