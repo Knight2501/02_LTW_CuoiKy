@@ -1,6 +1,6 @@
 // client/src/components/mealplan/MealSlot.jsx
 import { memo, useCallback } from 'react';
-import { MEAL_LABEL, DAY_LABEL, resolveImageUrl } from '../../utils/format.js';
+import { MEAL_LABEL, DAY_LABEL, handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 // item: { day, meal, recipeId, servings, recipe } | undefined
 const MealSlot = ({ day, meal, item, onPick, onRemove, onServingsChange }) => {
@@ -30,7 +30,7 @@ const MealSlot = ({ day, meal, item, onPick, onRemove, onServingsChange }) => {
   return (
     <div className="flex h-full min-h-[5rem] flex-col gap-1 rounded-lg border border-stone-200 bg-brand-50 p-2 dark:border-stone-600 dark:bg-stone-700">
       <div className="flex items-start gap-2">
-        <img src={resolveImageUrl(item.recipe?.coverImageUrl)} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
+        <img src={resolveImageUrl(item.recipe?.coverImageUrl)} alt="" onError={handleImageError} className="h-10 w-10 shrink-0 rounded object-cover" />
         <p className="flex-1 text-sm font-medium leading-tight">{item.recipe?.title}</p>
         <button type="button" onClick={handleRemove} aria-label={`Xóa món khỏi ${slotName}`} className="text-red-600">✕</button>
       </div>

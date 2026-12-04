@@ -5,7 +5,7 @@ import { recipesApi } from '../../api/recipes.api.js';
 import useFetch from '../../hooks/useFetch.js';
 import RecipeGrid from '../../components/recipes/RecipeGrid.jsx';
 import Alert from '../../components/common/Alert.jsx';
-import { resolveImageUrl } from '../../utils/format.js';
+import { handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -93,7 +93,7 @@ const HomePage = () => {
                     i === 0 ? 'animate-float-slow h-36 w-36' : 'animate-float-slow-delayed mt-6 h-28 w-28'
                   } overflow-hidden rounded-full border-4 border-white/90 shadow-xl ring-1 ring-amber-200/70 dark:border-stone-700 dark:ring-stone-600`}
                 >
-                  <img src={resolveImageUrl(dish.coverImageUrl)} alt="" className="h-full w-full object-cover" />
+                  <img src={resolveImageUrl(dish.coverImageUrl)} alt="" onError={handleImageError} className="h-full w-full object-cover" />
                 </div>
               ))}
             </div>

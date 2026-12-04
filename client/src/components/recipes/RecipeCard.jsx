@@ -1,7 +1,7 @@
 // client/src/components/recipes/RecipeCard.jsx
 import { Link } from 'react-router-dom';
 import StarRating from '../common/StarRating.jsx';
-import { DIFFICULTY_LABEL, formatMinutes, resolveImageUrl } from '../../utils/format.js';
+import { DIFFICULTY_LABEL, formatMinutes, handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 // actions: góc trên-phải ảnh; extra: cuối thẻ
 const RecipeCard = ({ recipe, actions, extra, index = 0 }) => (
@@ -14,6 +14,7 @@ const RecipeCard = ({ recipe, actions, extra, index = 0 }) => (
         src={resolveImageUrl(recipe.coverImageUrl)}
         alt={recipe.title}
         loading="lazy"
+        onError={handleImageError}
         className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 via-black/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100" />

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { env } from './config/env.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import Upload from './models/Upload.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -14,6 +15,17 @@ app.use(cors({ origin: env.CLIENT_ORIGIN }));
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.get('/uploads/:filename', async (req, res, next) => {
+  try {
+    const file = await Upload.findOne({ filename: req.params.filename });
+    if (!file) return next();
+    res.set('Content-Type', file.contentType);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(file.data);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 const routesDir = path.join(__dirname, 'routes');
 const files = fs.readdirSync(routesDir).filter((f) => f.endsWith('.routes.js')).sort();

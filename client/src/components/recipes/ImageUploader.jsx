@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { uploadsApi } from '../../api/uploads.api.js';
 import Button from '../common/Button.jsx';
 import Spinner from '../common/Spinner.jsx';
-import { resolveImageUrl } from '../../utils/format.js';
+import { handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE = 2 * 1024 * 1024;
@@ -58,7 +58,7 @@ const ImageUploader = ({ value = '', onChange, label = 'Ảnh', error }) => {
       <span className="mb-1 block text-sm font-medium">{label}</span>
       <div className="flex items-center gap-3">
         <div className="flex h-24 w-32 items-center justify-center overflow-hidden rounded-lg border border-dashed border-stone-300 bg-stone-50 dark:border-stone-600 dark:bg-stone-800">
-          {shown ? <img src={shown} alt={`Xem trước: ${label}`} className="h-full w-full object-cover" /> : <span className="text-xs text-stone-400">Chưa có ảnh</span>}
+          {shown ? <img src={shown} alt={`Xem trước: ${label}`} onError={handleImageError} className="h-full w-full object-cover" /> : <span className="text-xs text-stone-400">Chưa có ảnh</span>}
         </div>
         <div className="flex flex-col items-start gap-2">
           <input ref={inputRef} type="file" accept={ALLOWED.join(',')} className="sr-only" aria-label={`Chọn tệp: ${label}`} onChange={handleFile} />

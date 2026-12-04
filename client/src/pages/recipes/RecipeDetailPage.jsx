@@ -13,7 +13,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 import RecipeStatusBadge from '../../components/recipes/RecipeStatusBadge.jsx';
 import FavoriteButton from '../../components/favorites/FavoriteButton.jsx';
 import ReviewSection from '../../components/reviews/ReviewSection.jsx';
-import { DIFFICULTY_LABEL, formatDate, formatMinutes, resolveImageUrl } from '../../utils/format.js';
+import { DIFFICULTY_LABEL, formatDate, formatMinutes, handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 const RecipeDetailPage = () => {
   const { id } = useParams();
@@ -51,7 +51,7 @@ const RecipeDetailPage = () => {
   return (
     <article className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-3">
-        <img src={resolveImageUrl(recipe.coverImageUrl)} alt={recipe.title} className="aspect-[16/9] w-full rounded-2xl object-cover" />
+        <img src={resolveImageUrl(recipe.coverImageUrl)} alt={recipe.title} onError={handleImageError} className="aspect-[16/9] w-full rounded-2xl object-cover" />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-3xl font-bold">{recipe.title}</h1>
           <FavoriteButton recipeId={recipe._id} />
@@ -105,7 +105,7 @@ const RecipeDetailPage = () => {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 font-bold text-white">{i + 1}</span>
               <div className="space-y-2">
                 <p className="whitespace-pre-line">{step.content}</p>
-                {step.imageUrl && <img src={resolveImageUrl(step.imageUrl)} alt={`Minh họa bước ${i + 1}`} loading="lazy" className="max-h-72 rounded-xl object-cover" />}
+                {step.imageUrl && <img src={resolveImageUrl(step.imageUrl)} alt={`Minh họa bước ${i + 1}`} loading="lazy" onError={handleImageError} className="max-h-72 rounded-xl object-cover" />}
               </div>
             </li>
           ))}

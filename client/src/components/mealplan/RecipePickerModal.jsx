@@ -6,7 +6,7 @@ import useDebounce from '../../hooks/useDebounce.js';
 import Spinner from '../common/Spinner.jsx';
 import Alert from '../common/Alert.jsx';
 import Button from '../common/Button.jsx';
-import { formatMinutes, resolveImageUrl } from '../../utils/format.js';
+import { formatMinutes, handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 // onSelect(recipe): recipe là RecipeSummary; onClose()
 const RecipePickerModal = ({ open, onSelect, onClose }) => {
@@ -49,7 +49,7 @@ const RecipePickerModal = ({ open, onSelect, onClose }) => {
             {(data ?? []).map((recipe) => (
               <li key={recipe._id}>
                 <button type="button" onClick={() => onSelect(recipe)} className="flex w-full items-center gap-3 rounded-lg border border-stone-200 p-2 text-left hover:border-brand-500 dark:border-stone-600">
-                  <img src={resolveImageUrl(recipe.coverImageUrl)} alt="" className="h-12 w-16 rounded object-cover" />
+                  <img src={resolveImageUrl(recipe.coverImageUrl)} alt="" onError={handleImageError} className="h-12 w-16 rounded object-cover" />
                   <span className="flex-1">
                     <span className="block font-medium">{recipe.title}</span>
                     <span className="text-xs text-stone-500">⏱ {formatMinutes(recipe.cookTimeMinutes)} · {recipe.servings} người</span>

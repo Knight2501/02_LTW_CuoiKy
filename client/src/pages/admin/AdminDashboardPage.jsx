@@ -6,7 +6,7 @@ import StarRating from '../../components/common/StarRating.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
-import { resolveImageUrl } from '../../utils/format.js';
+import { handleImageError, resolveImageUrl } from '../../utils/format.js';
 
 const AdminDashboardPage = () => {
   const { data, loading, error } = useFetch(() => statsApi.topRated({ limit: 10 }), []);
@@ -21,7 +21,7 @@ const AdminDashboardPage = () => {
         {(data ?? []).map((recipe, index) => (
           <li key={recipe._id} className="flex items-center gap-4 rounded-xl border border-stone-200 p-3 dark:border-stone-700">
             <span className="w-8 text-center text-xl font-bold text-brand-500">{index + 1}</span>
-            <img src={resolveImageUrl(recipe.coverImageUrl)} alt="" className="h-16 w-20 rounded-lg object-cover" />
+            <img src={resolveImageUrl(recipe.coverImageUrl)} alt="" onError={handleImageError} className="h-16 w-20 rounded-lg object-cover" />
             <div className="flex-1">
               <Link to={`/recipes/${recipe._id}`} className="font-semibold hover:text-brand-600">{recipe.title}</Link>
               <div className="flex items-center gap-2 text-sm">
