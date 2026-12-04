@@ -1,8 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Client gọi API trực tiếp qua VITE_API_URL (server bật CORS theo CLIENT_ORIGIN)
+
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173 },
+  base: process.env.GITHUB_ACTIONS ? '/CookingWeb/' : '/',
+  server: {
+    port: 5173,
+    proxy: {
+      '/api': { target: 'http://localhost:5000', changeOrigin: true },
+      '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
+    },
+  },
 });

@@ -1,8 +1,11 @@
 // server/src/routes/uploads.routes.js
-// [STUB Phase 0] Chủ sở hữu: B (Công thức). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
 import { Router } from 'express';
+import { uploadRecipeImage } from '../controllers/uploads.controller.js';
+import { requireAuth } from '../middleware/auth.js';
+import { uploadImage } from '../middleware/upload.js';
 
 const router = Router();
-// TODO: khai báo đường dẫn ĐẦY ĐỦ sau /api (ví dụ router.get('/recipes', ...))
+
+router.post('/uploads', requireAuth, uploadImage, uploadRecipeImage);
 
 export default router;

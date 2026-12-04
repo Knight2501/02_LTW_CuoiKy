@@ -1,7 +1,20 @@
 // client/src/routes/b.routes.jsx
-// [STUB Phase 0] Chủ sở hữu: B (Công thức). A tạo khung đúng tên export/props (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import RecipeListPage from '../pages/recipes/RecipeListPage.jsx';
+import RecipeDetailPage from '../pages/recipes/RecipeDetailPage.jsx';
+import RecipeCreatePage from '../pages/recipes/RecipeCreatePage.jsx';
+import RecipeEditPage from '../pages/recipes/RecipeEditPage.jsx';
+import MyRecipesPage from '../pages/recipes/MyRecipesPage.jsx';
+import AdminRecipesPage from '../pages/admin/AdminRecipesPage.jsx';
 
-// Mỗi file route bắt buộc export đúng 3 mảng (rỗng cũng phải là []). Admin: đường dẫn tương đối, không có /admin.
-export const publicRoutes = [];
-export const memberRoutes = [];
-export const adminRoutes = [];
+export const publicRoutes = [
+  { path: 'recipes', element: <RecipeListPage /> },
+  { path: 'recipes/:id', element: <RecipeDetailPage /> },
+];
+export const memberRoutes = [
+  { path: 'recipes/new', element: <RecipeCreatePage /> },
+  { path: 'recipes/:id/edit', element: <RecipeEditPage /> },
+  { path: 'my-recipes', element: <MyRecipesPage /> },
+];
+export const adminRoutes = [
+  { path: 'recipes', element: <AdminRecipesPage /> },
+];

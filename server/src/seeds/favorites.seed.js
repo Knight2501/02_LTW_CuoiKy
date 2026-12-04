@@ -1,4 +1,9 @@
 // server/src/seeds/favorites.seed.js
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
+import Favorite from '../models/Favorite.js';
 
-export const seedFavorites = async (_ctx) => [];
+// member1 yêu thích 3 món đã duyệt
+export const seedFavorites = async (ctx) => {
+  const member1 = ctx.users.find((u) => u.email === 'member1@demo.com');
+  const picks = ctx.recipes.filter((r) => r.status === 'approved').slice(2, 5);
+  return Favorite.insertMany(picks.map((recipe) => ({ userId: member1._id, recipeId: recipe._id })));
+};

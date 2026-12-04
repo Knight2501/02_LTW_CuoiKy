@@ -1,8 +1,13 @@
 // server/src/routes/adminReviews.routes.js
-// [STUB Phase 0] Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích). A tạo khung rỗng đúng chữ ký (CONTRACT §3 #5); chủ sở hữu ghi đè.
 import { Router } from 'express';
+import { adminListReviews, adminSetHidden } from '../controllers/adminReviews.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { adminReviewsQuerySchema, hiddenSchema } from '../validators/review.validator.js';
 
 const router = Router();
-// TODO: khai báo đường dẫn ĐẦY ĐỦ sau /api (ví dụ router.get('/recipes', ...))
+
+router.get('/admin/reviews', requireAuth, requireRole('admin'), validate(adminReviewsQuerySchema, 'query'), adminListReviews);
+router.patch('/admin/reviews/:id/hidden', requireAuth, requireRole('admin'), validate(hiddenSchema), adminSetHidden);
 
 export default router;

@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const TOKEN_KEY = 'rb_token';
 
-export const http = axios.create({ baseURL: import.meta.env.VITE_API_URL });
+export const http = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // Gắn JWT vào mọi request
 http.interceptors.request.use((config) => {
