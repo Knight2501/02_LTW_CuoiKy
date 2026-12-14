@@ -1,4 +1,3 @@
-// server/src/routes/auth.routes.js
 import { Router } from 'express';
 import { register, login, me } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middleware/auth.js';
