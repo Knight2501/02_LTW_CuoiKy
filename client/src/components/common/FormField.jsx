@@ -1,12 +1,6 @@
-// client/src/components/common/FormField.jsx
 import { useId } from 'react';
+import NumberStepper from './NumberStepper.jsx';
 
-const CONTROL_CLASS =
-  'w-full rounded-lg border bg-white px-3 py-2 text-sm dark:bg-stone-800 ' +
-  'focus:outline-none focus:ring-2 focus:ring-brand-500';
-
-// Luôn render <label htmlFor> + control + thông báo lỗi
-// as: 'input' | 'textarea' | 'select'; options (cho select): [{ value, label }]
 const FormField = ({
   label,
   name,
@@ -30,7 +24,7 @@ const FormField = ({
     required,
     'aria-invalid': Boolean(error),
     'aria-describedby': error ? errorId : undefined,
-    className: `${CONTROL_CLASS} ${error ? 'border-red-500' : 'border-stone-300 dark:border-stone-600'}`,
+    className: `liquid-input ${error ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20' : ''}`,
     ...rest,
   };
 
@@ -47,19 +41,38 @@ const FormField = ({
         ))}
       </select>
     );
+  } else if (as === 'stepper') {
+    control = (
+      <NumberStepper
+        id={id}
+        name={name}
+        value={value}
+        onChange={(nextVal) => onChange?.({ target: { name, value: nextVal } })}
+        required={required}
+        error={Boolean(error)}
+        ariaLabel={label}
+        ariaInvalid={Boolean(error)}
+        ariaDescribedBy={error ? errorId : undefined}
+        {...rest}
+      />
+    );
   } else {
     control = <input type={type} {...common} />;
   }
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-stone-800 dark:text-stone-200">
         {label}
-        {required && <span className="ml-0.5 text-red-600" aria-hidden="true">*</span>}
+        {required && (
+          <span className="ml-0.5 text-rose-500" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {control}
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
+        <p id={errorId} role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}
