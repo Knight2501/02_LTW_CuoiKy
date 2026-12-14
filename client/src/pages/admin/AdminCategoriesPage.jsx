@@ -1,13 +1,14 @@
-// client/src/pages/admin/AdminCategoriesPage.jsx
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { categoriesApi } from '../../api/categories.api.js';
 import useFetch from '../../hooks/useFetch.js';
+import useUnsavedChangesGuard from '../../hooks/useUnsavedChangesGuard.jsx';
 import FormField from '../../components/common/FormField.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
+import { CategoryIcon } from '../../components/icons/BepNhaIcons.jsx';
 
 const EMPTY_FORM = { name: '', description: '' };
 
@@ -17,23 +18,35 @@ const detailsToErrors = (details = []) =>
 const AdminCategoriesPage = () => {
   const { data: categories, loading, error: loadError, refetch } = useFetch(() => categoriesApi.list(), []);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [baseline, setBaseline] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ type: 'error', text: '' });
   const [submitting, setSubmitting] = useState(false);
-  const [deleting, setDeleting] = useState(null); // danh mục đang chờ xác nhận xóa
+  const [deleting, setDeleting] = useState(null);
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setForm(EMPTY_FORM);
+    setBaseline(EMPTY_FORM);
     setEditingId(null);
     setErrors({});
-  };
+  }, []);
+
+  const isDirty = form.name !== baseline.name || form.description !== baseline.description;
+
+  const { UnsavedDialog } = useUnsavedChangesGuard({
+    isDirty: isDirty && !submitting,
+    onDiscard: resetForm,
+    message: 'Bạn có thay đổi danh mục chưa bấm Lưu. Rời khỏi trang này sẽ không lưu thay đổi.',
+  });
 
   const startEdit = (category) => {
+    const next = { name: category.name, description: category.description ?? '' };
     setEditingId(category._id);
-    setForm({ name: category.name, description: category.description ?? '' });
+    setForm(next);
+    setBaseline(next);
     setErrors({});
     setMessage({ type: 'error', text: '' });
   };
@@ -72,18 +85,21 @@ const AdminCategoriesPage = () => {
       setMessage({ type: 'success', text: `Đã xóa danh mục "${target.name}"` });
       refetch();
     } catch (err) {
-      // 409: danh mục đang có công thức sử dụng
       setMessage({ type: 'error', text: err.message });
     }
   };
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_20rem]">
+    <div className="grid gap-8 md:grid-cols-[1fr_21rem]">
       <section aria-labelledby="cat-list-title">
-        <h2 id="cat-list-title" className="mb-3 text-xl font-bold">Danh mục món</h2>
+        <h2 id="cat-list-title" className="mb-3 text-xl font-extrabold text-stone-900 dark:text-stone-50">
+          Danh mục món
+        </h2>
         {message.text && (
           <div className="mb-3">
-            <Alert type={message.type} onClose={() => setMessage({ type: 'error', text: '' })}>{message.text}</Alert>
+            <Alert type={message.type} onClose={() => setMessage({ type: 'error', text: '' })}>
+              {message.text}
+            </Alert>
           </div>
         )}
         {loading && <div className="flex justify-center py-10"><Spinner /></div>}
@@ -92,12 +108,15 @@ const AdminCategoriesPage = () => {
           <EmptyState title="Chưa có danh mục nào" description="Thêm danh mục đầu tiên ở khung bên cạnh." />
         )}
         {!loading && categories?.length > 0 && (
-          <ul className="space-y-2">
+          <ul className="space-y-2.5">
             {categories.map((c) => (
-              <li key={c._id} className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 p-3 dark:border-stone-700">
-                <div>
-                  <p className="font-medium">{c.name}</p>
-                  {c.description && <p className="text-sm text-stone-500 dark:text-stone-400">{c.description}</p>}
+              <li key={c._id} className="liquid-glass flex items-center justify-between gap-3 rounded-3xl p-4">
+                <div className="flex items-center gap-3">
+                  <CategoryIcon name={c.name} size={30} />
+                  <div>
+                    <p className="font-bold text-stone-900 dark:text-stone-50">{c.name}</p>
+                    {c.description && <p className="text-sm text-stone-500 dark:text-stone-400">{c.description}</p>}
+                  </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button variant="secondary" onClick={() => startEdit(c)}>Sửa</Button>
@@ -109,13 +128,24 @@ const AdminCategoriesPage = () => {
         )}
       </section>
 
-      <form onSubmit={handleSubmit} noValidate className="h-fit space-y-4 rounded-xl border border-stone-200 p-4 dark:border-stone-700">
-        <h2 className="text-lg font-bold">{editingId ? 'Sửa danh mục' : 'Thêm danh mục'}</h2>
+      <form onSubmit={handleSubmit} noValidate className="liquid-glass h-fit space-y-4 rounded-[28px] p-5">
+        <h2 className="text-lg font-extrabold">{editingId ? 'Sửa danh mục' : 'Thêm danh mục'}</h2>
         <FormField label="Tên danh mục" name="name" value={form.name} onChange={handleChange} error={errors.name} required />
         <FormField label="Mô tả" name="description" as="textarea" value={form.description} onChange={handleChange} error={errors.description} />
-        <div className="flex gap-2">
-          <Button type="submit" loading={submitting}>{editingId ? 'Lưu' : 'Thêm'}</Button>
-          {editingId && <Button variant="secondary" onClick={resetForm}>Hủy</Button>}
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          {(editingId || isDirty) && (
+            <Button variant="secondary" onClick={resetForm} className="w-full min-h-[42px] sm:w-auto">
+              Hủy
+            </Button>
+          )}
+          <Button
+            type="submit"
+            loading={submitting}
+            disabled={editingId ? !isDirty : false}
+            className="w-full min-w-[7.5rem] px-6 py-2.5 text-[15px] font-bold sm:w-auto"
+          >
+            {editingId ? 'Lưu thay đổi' : 'Thêm'}
+          </Button>
         </div>
       </form>
 
@@ -127,6 +157,7 @@ const AdminCategoriesPage = () => {
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}
       />
+      {UnsavedDialog}
     </div>
   );
 };
