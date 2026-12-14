@@ -1,5 +1,5 @@
-// server/src/middleware/auth.js
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/HttpError.js';
 
@@ -10,32 +10,31 @@ const readToken = (req) => {
   return scheme === 'Bearer' && token ? token : null;
 };
 
-// Payload JWT: { sub, role } -> req.user = { id, role }
-const verifyToken = (token) => {
+const verifyTokenLive = async (token) => {
   const { sub, role } = jwt.verify(token, env.JWT_SECRET);
   if (!sub || !ROLES.includes(role)) throw new Error('Payload token không hợp lệ');
-  return { id: String(sub), role };
+  const user = await User.findById(sub).select('role').lean();
+  if (!user) throw new Error('Tài khoản không tồn tại');
+  return { id: String(user._id), role: user.role };
 };
 
-export const requireAuth = (req, _res, next) => {
+export const requireAuth = async (req, _res, next) => {
   const token = readToken(req);
   if (!token) return next(new HttpError(401, 'UNAUTHORIZED', 'Bạn cần đăng nhập'));
   try {
-    req.user = verifyToken(token);
+    req.user = await verifyTokenLive(token);
     return next();
   } catch {
     return next(new HttpError(401, 'UNAUTHORIZED', 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn'));
   }
 };
 
-// Không bắt buộc đăng nhập: có token hợp lệ thì gắn req.user, không thì bỏ qua
-export const optionalAuth = (req, _res, next) => {
+export const optionalAuth = async (req, _res, next) => {
   const token = readToken(req);
   if (token) {
     try {
-      req.user = verifyToken(token);
+      req.user = await verifyTokenLive(token);
     } catch {
-      // token sai/hết hạn: coi như khách
     }
   }
   next();

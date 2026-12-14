@@ -1,5 +1,3 @@
-// server/src/config/env.js
-// Nơi DUY NHẤT đọc process.env. Các file khác chỉ `import { env }`.
 import 'dotenv/config';
 
 const REQUIRED = ['MONGODB_URI', 'JWT_SECRET'];

@@ -1,13 +1,11 @@
-// server/src/middleware/upload.js
 import multer from 'multer';
 import path from 'node:path';
 import { HttpError } from '../utils/HttpError.js';
 
 const MIME_TO_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
-const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
+const MAX_SIZE = 2 * 1024 * 1024;
 
-// Lưu trong bộ nhớ rồi ghi vào MongoDB để không bị mất ảnh khi restart/deploy trên Render
 const storage = multer.memoryStorage();
 
 const fileFilter = (_req, file, cb) => {
