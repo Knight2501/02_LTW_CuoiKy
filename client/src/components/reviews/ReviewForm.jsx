@@ -1,4 +1,3 @@
-// client/src/components/reviews/ReviewForm.jsx
 import { useState } from 'react';
 import { reviewsApi } from '../../api/reviews.api.js';
 import StarRating from '../common/StarRating.jsx';
@@ -6,7 +5,6 @@ import FormField from '../common/FormField.jsx';
 import Button from '../common/Button.jsx';
 import Alert from '../common/Alert.jsx';
 
-// Mỗi người chỉ đánh giá 1 lần/món: server trả 409 nếu trùng -> hiện thông báo
 const ReviewForm = ({ recipeId, onCreated }) => {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -38,16 +36,32 @@ const ReviewForm = ({ recipeId, onCreated }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3 rounded-xl border border-stone-200 p-4 dark:border-stone-700">
-      <h3 className="font-semibold">Viết đánh giá của bạn</h3>
+    <form onSubmit={handleSubmit} noValidate className="liquid-glass space-y-4 rounded-[28px] p-5 sm:p-6">
+      <h3 className="text-base font-extrabold text-stone-900 dark:text-stone-50">Viết đánh giá của bạn</h3>
       <div>
-        <span id="rating-label" className="mb-1 block text-sm font-medium">Số sao <span className="text-red-600" aria-hidden="true">*</span></span>
+        <span id="rating-label" className="mb-1.5 block text-sm font-semibold text-stone-700 dark:text-stone-200">
+          Số sao <span className="text-rose-500" aria-hidden="true">*</span>
+        </span>
         <StarRating value={rating} onChange={setRating} readOnly={false} size="lg" />
-        {errors.rating && <p role="alert" className="mt-1 text-xs text-red-600">{errors.rating}</p>}
+        {errors.rating && (
+          <p role="alert" className="mt-1 text-xs font-medium text-rose-600">
+            {errors.rating}
+          </p>
+        )}
       </div>
-      <FormField label="Bình luận" name="comment" as="textarea" value={comment} onChange={(e) => setComment(e.target.value)} error={errors.comment} />
+      <FormField
+        label="Bình luận"
+        name="comment"
+        as="textarea"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        error={errors.comment}
+        placeholder="Chia sẻ cảm nhận của bạn sau khi nấu món này..."
+      />
       {formError && <Alert type="error">{formError}</Alert>}
-      <Button type="submit" loading={submitting}>Gửi đánh giá</Button>
+      <Button type="submit" loading={submitting}>
+        Gửi đánh giá
+      </Button>
     </form>
   );
 };

@@ -1,5 +1,3 @@
-// client/src/api/reviews.api.js
-// Chủ sở hữu: C (Tìm kiếm/Đánh giá/Yêu thích)
 import { http } from './http.js';
 
 export const reviewsApi = {

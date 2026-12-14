@@ -1,4 +1,3 @@
-// client/src/components/reviews/ReviewSection.jsx
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { reviewsApi } from '../../api/reviews.api.js';
