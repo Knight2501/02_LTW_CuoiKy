@@ -1,4 +1,3 @@
-// client/src/pages/recipes/MyRecipesPage.jsx
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { recipesApi } from '../../api/recipes.api.js';
@@ -9,6 +8,8 @@ import Pagination from '../../components/common/Pagination.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Button from '../../components/common/Button.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
+import SlidingPillGroup from '../../components/common/SlidingPillGroup.jsx';
+import { ChefHatIcon, PlusBadgeIcon, EditIcon, TrashIcon } from '../../components/icons/BepNhaIcons.jsx';
 
 const TABS = [
   { value: '', label: 'Tất cả' },
@@ -48,37 +49,99 @@ const MyRecipesPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Công thức của tôi</h1>
-        <Link to="/recipes/new" className="inline-flex items-center rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600">+ Đăng món mới</Link>
+        <div className="flex items-center gap-3">
+          <ChefHatIcon size={34} />
+          <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50">
+            Công thức của tôi
+          </h1>
+        </div>
+        <Link
+          to="/recipes/new"
+          className="liquid-btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold"
+        >
+          <PlusBadgeIcon size={18} />
+          <span>Đăng món mới</span>
+        </Link>
       </div>
-      <div role="tablist" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
+
+      <SlidingPillGroup
+        role="tablist"
+        aria-label="Lọc theo trạng thái"
+        variant="brand"
+        activeKey={status || 'all'}
+        className="glide-track inline-flex flex-wrap items-center gap-1 rounded-full p-1.5"
+      >
         {TABS.map((tab) => (
-          <button key={tab.value} type="button" role="tab" aria-selected={status === tab.value} onClick={() => selectTab(tab.value)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${status === tab.value ? 'bg-brand-500 text-white' : 'border border-stone-300 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800'}`}>
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={status === tab.value}
+            onClick={() => selectTab(tab.value)}
+            className={`relative z-10 rounded-full px-4 py-2 text-sm font-bold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
+              status === tab.value
+                ? 'text-white'
+                : 'text-stone-700 hover:text-stone-950 dark:text-stone-200 dark:hover:text-white'
+            }`}
+          >
             {tab.label}
           </button>
         ))}
-      </div>
-      {notice && <Alert type="success" onClose={() => setNotice('')}>{notice}</Alert>}
-      {(error || loadError) && <Alert type="error" onClose={() => setError('')}>{error || loadError.message}</Alert>}
+      </SlidingPillGroup>
+
+      {notice && (
+        <Alert type="success" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      )}
+      {(error || loadError) && (
+        <Alert type="error" onClose={() => setError('')}>
+          {error || loadError.message}
+        </Alert>
+      )}
+
       <RecipeGrid
         recipes={data ?? []}
         loading={loading}
         renderActions={(recipe) => (
-          <Link to={`/recipes/${recipe._id}/edit`} className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-stone-800 shadow hover:bg-white">Sửa</Link>
+          <Link
+            to={`/recipes/${recipe._id}/edit`}
+            className="liquid-glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-stone-800 shadow-md dark:text-stone-100"
+          >
+            <EditIcon size={15} />
+            <span>Sửa</span>
+          </Link>
         )}
         renderExtra={(recipe) => (
           <div className="space-y-2">
             <RecipeStatusBadge status={recipe.status} />
             {recipe.status === 'rejected' && recipe.rejectReason && (
-              <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">Lý do từ chối: {recipe.rejectReason}</p>
+              <p className="rounded-xl bg-rose-50/90 p-2.5 text-xs text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                Lý do từ chối: {recipe.rejectReason}
+              </p>
             )}
-            <Button variant="danger" className="w-full" onClick={() => setDeleting(recipe)}>Xóa</Button>
+            <Button variant="danger" className="w-full" onClick={() => setDeleting(recipe)}>
+              <TrashIcon size={16} />
+              <span>Xóa</span>
+            </Button>
           </div>
         )}
       />
-      <Pagination page={page} totalPages={meta?.totalPages ?? 1} onPageChange={(p) => setSearchParams({ ...(status && { status }), page: String(p) })} />
-      <ConfirmDialog open={Boolean(deleting)} title="Xóa công thức?" message={deleting ? `Bạn chắc chắn muốn xóa "${deleting.title}"?` : ''} confirmText="Xóa" onConfirm={confirmDelete} onCancel={() => setDeleting(null)} />
+
+      <Pagination
+        page={page}
+        totalPages={meta?.totalPages ?? 1}
+        onPageChange={(p) => setSearchParams({ ...(status && { status }), page: String(p) })}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Xóa công thức?"
+        message={deleting ? `Bạn chắc chắn muốn xóa "${deleting.title}"?` : ''}
+        confirmText="Xóa"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 };
