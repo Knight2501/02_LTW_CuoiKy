@@ -1,9 +1,7 @@
-// client/src/components/layout/ProtectedRoute.jsx
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Spinner from '../common/Spinner.jsx';
 
-// roles?: string[]  — chưa đăng nhập -> /login (nhớ trang cũ); sai vai trò -> /
 const ProtectedRoute = ({ roles }) => {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();

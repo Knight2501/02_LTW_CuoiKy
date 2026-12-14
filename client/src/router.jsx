@@ -14,7 +14,7 @@ const adminRoutes = [...a.adminRoutes, ...b.adminRoutes, ...c.adminRoutes, ...d.
 
 export const router = createBrowserRouter([
   {
-    element: <Layout />, // có <Outlet />
+    element: <Layout />,
     children: [
       ...publicRoutes,
       { element: <ProtectedRoute />, children: memberRoutes },

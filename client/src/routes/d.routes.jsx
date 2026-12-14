@@ -1,12 +1,12 @@
-// client/src/routes/d.routes.jsx
+import { lazy } from 'react';
 import HomePage from '../pages/home/HomePage.jsx';
-import MealPlanLayout from '../components/mealplan/MealPlanLayout.jsx';
-import MealPlanPage from '../pages/mealplan/MealPlanPage.jsx';
-import ShoppingListPage from '../pages/mealplan/ShoppingListPage.jsx';
+
+const MealPlanLayout = lazy(() => import('../components/mealplan/MealPlanLayout.jsx'));
+const MealPlanPage = lazy(() => import('../pages/mealplan/MealPlanPage.jsx'));
+const ShoppingListPage = lazy(() => import('../pages/mealplan/ShoppingListPage.jsx'));
 
 export const publicRoutes = [{ index: true, element: <HomePage /> }];
 
-// /meal-plan bọc bởi MealPlanLayout (có <Outlet />): index = MealPlanPage, shopping-list = ShoppingListPage
 export const memberRoutes = [
   {
     path: 'meal-plan',
