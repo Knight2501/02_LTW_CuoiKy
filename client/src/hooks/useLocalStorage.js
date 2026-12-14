@@ -1,7 +1,5 @@
-// client/src/hooks/useLocalStorage.js
 import { useCallback, useEffect, useState } from 'react';
 
-// Chuỗi lưu nguyên văn (vd rb_theme = light|dark); kiểu khác lưu JSON
 const read = (key, initialValue) => {
   try {
     const raw = localStorage.getItem(key);
@@ -24,7 +22,6 @@ const useLocalStorage = (key, initialValue) => {
     try {
       localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     } catch {
-      // localStorage đầy hoặc bị chặn: bỏ qua, state vẫn hoạt động
     }
   }, [key, value]);
 

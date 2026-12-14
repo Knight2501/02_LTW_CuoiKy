@@ -1,19 +1,42 @@
-// client/src/context/ThemeContext.jsx
-import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
-import useLocalStorage from '../hooks/useLocalStorage.js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const ThemeContext = createContext(null);
 
 const ThemeProvider = ({ children }) => {
-  const [stored, setStored] = useLocalStorage('rb_theme', 'light');
-  const theme = stored === 'dark' ? 'dark' : 'light';
+  const [theme, setTheme] = useState('dark');
 
-  // Tailwind darkMode: 'class' -> bật/tắt class "dark" trên <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  const toggleTheme = useCallback(() => setStored((t) => (t === 'dark' ? 'light' : 'dark')), [setStored]);
+  const toggleTheme = useCallback(
+    (event) => {
+      const next = theme === 'dark' ? 'light' : 'dark';
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function' && !prefersReduced) {
+        const rect = event?.currentTarget?.getBoundingClientRect?.();
+        const x = rect ? `${Math.round(rect.left + rect.width / 2)}px` : '92%';
+        const y = rect ? `${Math.round(rect.top + rect.height / 2)}px` : '36px';
+        document.documentElement.style.setProperty('--theme-x', x);
+        document.documentElement.style.setProperty('--theme-y', y);
+        document.startViewTransition(() => {
+          flushSync(() => {
+            document.documentElement.classList.toggle('dark', next === 'dark');
+            setTheme(next);
+          });
+        });
+        return;
+      }
+
+      setTheme(next);
+    },
+    [theme]
+  );
+
   const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

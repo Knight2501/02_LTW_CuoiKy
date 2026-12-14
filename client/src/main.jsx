@@ -1,6 +1,3 @@
-// client/src/main.jsx
-// Thứ tự Provider cố định (CONTRACT §8.1):
-// Redux Provider -> ThemeProvider -> AuthProvider -> FavoritesProvider -> RouterProvider
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
@@ -9,7 +6,9 @@ import { store } from './store/index.js';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { FavoritesProvider } from './context/FavoritesContext.jsx';
+import { NotificationsProvider } from './context/NotificationsContext.jsx';
 import { router } from './router.jsx';
+import '@fontsource-variable/roboto';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -18,7 +17,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <FavoritesProvider>
-            <RouterProvider router={router} />
+            <NotificationsProvider>
+              <RouterProvider router={router} />
+            </NotificationsProvider>
           </FavoritesProvider>
         </AuthProvider>
       </ThemeProvider>

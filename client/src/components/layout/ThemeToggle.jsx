@@ -1,17 +1,24 @@
-// client/src/components/layout/ThemeToggle.jsx
 import { useTheme } from '../../context/ThemeContext.jsx';
+import { SunIcon, MoonIcon } from '../icons/BepNhaIcons.jsx';
 
 const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
+
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => toggleTheme(e)}
       aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-      className="rounded-full border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+      title={isDark ? 'Giao diện sáng' : 'Giao diện tối'}
+      className="liquid-glass-pill group inline-flex h-10 w-10 items-center justify-center rounded-full active:scale-90"
     >
-      {isDark ? '☀️' : '🌙'}
+      <span
+        key={theme}
+        className="animate-theme-pop inline-flex transition-transform duration-300 ease-spring group-hover:rotate-12 group-hover:scale-110"
+      >
+        {isDark ? <SunIcon size={24} /> : <MoonIcon size={22} />}
+      </span>
     </button>
   );
 };
