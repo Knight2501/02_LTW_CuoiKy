@@ -1,0 +1,43 @@
+<svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="24%" r="76%">
+      <stop offset="0%" stop-color="#FFB84D"/>
+      <stop offset="55%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="10" y1="10" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#57534E"/>
+      <stop offset="45%" stop-color="#292524"/>
+      <stop offset="100%" stop-color="#1C1917"/>
+    </linearGradient>
+    <radialGradient id="inner" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#44403C"/>
+      <stop offset="100%" stop-color="#171412"/>
+    </radialGradient>
+    <linearGradient id="handle" x1="30" y1="30" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <radialGradient id="white" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="78%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FED7AA"/>
+    </radialGradient>
+    <radialGradient id="yolk" cx="35%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#bg)"/>
+  <rect x="3" y="3" width="42" height="42" rx="13" stroke="white" stroke-opacity="0.42" stroke-width="1.4"/>
+  <path d="M9 12C14 5.8 34 5.8 39 12C33 9.2 15 9.2 9 12Z" fill="white" fill-opacity="0.52"/>
+  <path d="M29.5 29.5L39.2 38.8C40.5 40 40.5 41.9 39.2 43.1C37.9 44.3 35.9 44.3 34.6 43.1L25.4 33.4" fill="url(#handle)"/>
+  <circle cx="21.5" cy="22.5" r="14.2" fill="url(#rim)"/>
+  <circle cx="21.5" cy="22.5" r="11.6" fill="url(#inner)"/>
+  <path d="M11.6 15.8C13.9 11.8 18.6 9.5 23.6 9.9" stroke="white" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M14.2 23.4C13.1 20.1 15.6 15.6 19.6 15.1C22.4 14.8 23.6 16.5 26 16.9C28.9 17.4 30.7 20.4 29.5 23.6C28.4 26.5 25.9 28.9 22.3 29.4C18.5 30 15.2 26.7 14.2 23.4Z" fill="url(#white)"/>
+  <circle cx="21.7" cy="22.2" r="4.9" fill="url(#yolk)"/>
+  <ellipse cx="20.1" cy="20.4" rx="1.8" ry="1.15" transform="rotate(-28 20.1 20.4)" fill="white" fill-opacity="0.85"/>
+</svg>
