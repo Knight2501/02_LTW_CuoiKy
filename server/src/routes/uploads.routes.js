@@ -1,4 +1,3 @@
-// server/src/routes/uploads.routes.js
 import { Router } from 'express';
 import { uploadFile } from '../controllers/uploads.controller.js';
 import { requireAuth } from '../middleware/auth.js';

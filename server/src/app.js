@@ -14,10 +14,17 @@ const app = express();
 app.use(cors({ origin: env.CLIENT_ORIGIN }));
 app.use(express.json());
 app.use(morgan('dev'));
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, '..', 'uploads'), {
+    maxAge: '30d',
+    etag: true,
+    immutable: true,
+  })
+);
 app.get('/uploads/:filename', async (req, res, next) => {
   try {
-    const file = await Upload.findOne({ filename: req.params.filename });
+    const file = await Upload.findOne({ filename: req.params.filename }).lean();
     if (!file) return next();
     res.set('Content-Type', file.contentType);
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
@@ -31,12 +38,23 @@ const routesDir = path.join(__dirname, 'routes');
 const files = fs.readdirSync(routesDir).filter((f) => f.endsWith('.routes.js')).sort();
 for (const file of files) {
   const mod = await import(pathToFileURL(path.join(routesDir, file)).href);
-  app.use('/api', mod.default); // mỗi file route tự khai báo đường dẫn đầy đủ sau /api
+  app.use('/api', mod.default);
 }
 
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  app.use(
+    express.static(clientDist, {
+      etag: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (filePath.includes(`${path.sep}banners${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        }
+      },
+    })
+  );
   app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
     res.sendFile(path.join(clientDist, 'index.html'));
   });
