@@ -1,4 +1,3 @@
-// client/src/api/auth.api.js
 import { http } from './http.js';
 
 export const authApi = {

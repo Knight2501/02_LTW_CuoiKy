@@ -1,10 +1,10 @@
-// client/src/pages/auth/RegisterPage.jsx
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import FormField from '../../components/common/FormField.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
+import { ChefHatIcon } from '../../components/icons/BepNhaIcons.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,7 +21,6 @@ const RegisterPage = () => {
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  // Cùng quy tắc với server (CONTRACT §7.5): name 2–60, email hợp lệ, password 8–100
   const validate = () => {
     const next = {};
     const name = form.name.trim();
@@ -51,21 +50,63 @@ const RegisterPage = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="mx-auto max-w-sm space-y-4 rounded-xl border border-stone-200 p-6 dark:border-stone-700"
-    >
-      <h1 className="text-2xl font-bold">Tạo tài khoản</h1>
-      <FormField label="Tên hiển thị" name="name" value={form.name} onChange={handleChange} error={errors.name} autoComplete="name" required />
-      <FormField label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} autoComplete="email" required />
-      <FormField label="Mật khẩu" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} autoComplete="new-password" required />
-      {formError && <Alert type="error">{formError}</Alert>}
-      <Button type="submit" loading={submitting} className="w-full">Đăng ký</Button>
-      <p className="text-center text-sm">
-        Đã có tài khoản? <Link to="/login" className="font-semibold text-brand-600">Đăng nhập</Link>
-      </p>
-    </form>
+    <div className="mx-auto max-w-md py-6">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="liquid-glass-strong animate-fade-up space-y-5 rounded-[32px] p-7 sm:p-8"
+      >
+        <div className="flex flex-col items-center text-center">
+          <ChefHatIcon size={54} className="mb-3" />
+          <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50">
+            Tạo tài khoản Bếp Nhà
+          </h1>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Lưu công thức ngon, chia sẻ món tủ và lên thực đơn tuần!
+          </p>
+        </div>
+
+        <FormField
+          label="Tên hiển thị"
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+          error={errors.name}
+          autoComplete="name"
+          required
+        />
+        <FormField
+          label="Email"
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          error={errors.email}
+          autoComplete="email"
+          required
+        />
+        <FormField
+          label="Mật khẩu"
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          error={errors.password}
+          autoComplete="new-password"
+          required
+        />
+        {formError && <Alert type="error">{formError}</Alert>}
+        <Button type="submit" loading={submitting} className="w-full py-2.5">
+          Đăng ký
+        </Button>
+        <p className="text-center text-sm text-stone-600 dark:text-stone-300">
+          Đã có tài khoản?{' '}
+          <Link to="/login" className="font-bold text-brand-600 hover:underline dark:text-brand-300">
+            Đăng nhập
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 };
 

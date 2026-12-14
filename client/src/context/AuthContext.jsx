@@ -1,4 +1,3 @@
-// client/src/context/AuthContext.jsx
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authApi } from '../api/auth.api.js';
 
@@ -8,7 +7,6 @@ const AuthContext = createContext(null);
 const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  // Có token thì phải chờ authApi.me() xong mới biết đã đăng nhập hay chưa
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
   const logout = useCallback(() => {
@@ -17,7 +15,6 @@ const AuthProvider = ({ children }) => {
     setUser(null);
   }, []);
 
-  // Khôi phục phiên đăng nhập khi F5
   useEffect(() => {
     if (!localStorage.getItem(TOKEN_KEY)) {
       setLoading(false);
@@ -30,7 +27,6 @@ const AuthProvider = ({ children }) => {
         if (!cancelled) setUser(data.user);
       })
       .catch((err) => {
-        // 401: http.js đã xóa token + phát rb:unauthorized. Lỗi mạng: giữ token, thử lại lần sau
         if (!cancelled && err.status === 401) logout();
       })
       .finally(() => {
@@ -41,7 +37,6 @@ const AuthProvider = ({ children }) => {
     };
   }, [logout]);
 
-  // Token hết hạn / bị từ chối ở bất kỳ request nào -> tự đăng xuất
   useEffect(() => {
     window.addEventListener('rb:unauthorized', logout);
     return () => window.removeEventListener('rb:unauthorized', logout);
@@ -64,6 +59,17 @@ const AuthProvider = ({ children }) => {
     [saveSession]
   );
 
+  const refreshUser = useCallback(async () => {
+    if (!localStorage.getItem(TOKEN_KEY)) return null;
+    try {
+      const { data } = await authApi.me();
+      setUser(data.user);
+      return data.user;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -75,8 +81,9 @@ const AuthProvider = ({ children }) => {
       register,
       logout,
       updateUser: setUser,
+      refreshUser,
     }),
-    [user, token, loading, login, register, logout]
+    [user, token, loading, login, register, logout, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
