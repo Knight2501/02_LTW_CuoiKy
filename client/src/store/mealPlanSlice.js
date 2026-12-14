@@ -1,8 +1,6 @@
-// client/src/store/mealPlanSlice.js
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { mealPlansApi } from '../api/mealPlans.api.js';
 
-// Thứ Hai của tuần hiện tại, "YYYY-MM-DD"
 const currentMonday = () => {
   const now = new Date();
   const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -10,14 +8,20 @@ const currentMonday = () => {
   return d.toISOString().slice(0, 10);
 };
 
-const initialState = { weekStart: currentMonday(), items: [], status: 'idle', error: null, dirty: false };
+const initialState = {
+  weekStart: currentMonday(),
+  items: [],
+  savedItems: [],
+  status: 'idle',
+  error: null,
+  dirty: false,
+};
 
 export const fetchMealPlan = createAsyncThunk('mealPlan/fetch', async (weekStart) => {
   const { data } = await mealPlansApi.get(weekStart);
   return data;
 });
 
-// Gửi items rút gọn { day, meal, recipeId, servings }
 export const saveMealPlan = createAsyncThunk('mealPlan/save', async (_arg, { getState }) => {
   const { weekStart, items } = getState().mealPlan;
   const payload = items.map(({ day, meal, recipeId, servings }) => ({ day, meal, recipeId, servings }));
@@ -35,9 +39,13 @@ const mealPlanSlice = createSlice({
     setWeekStart: (state, { payload }) => {
       state.weekStart = payload;
       state.items = [];
+      state.savedItems = [];
       state.dirty = false;
     },
-    // recipe: chi tiết công thức (có ingredients, servings) để tính danh sách đi chợ ngay cả khi chưa lưu
+    discardUnsaved: (state) => {
+      state.items = state.savedItems;
+      state.dirty = false;
+    },
     setSlot: (state, { payload: { day, meal, recipe } }) => {
       const item = { day, meal, recipeId: recipe._id, servings: recipe.servings ?? 1, recipe };
       const index = state.items.findIndex((i) => sameSlot(i, item));
@@ -68,10 +76,10 @@ const mealPlanSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchMealPlan.fulfilled, (state, { payload }) => {
-        // Bỏ qua phản hồi của tuần cũ nếu người dùng đã chuyển sang tuần khác
         if (payload.weekStart !== state.weekStart) return;
         state.status = 'idle';
         state.items = payload.items;
+        state.savedItems = payload.items;
         state.dirty = false;
       })
       .addCase(fetchMealPlan.rejected, (state, action) => {
@@ -85,6 +93,7 @@ const mealPlanSlice = createSlice({
       .addCase(saveMealPlan.fulfilled, (state, { payload }) => {
         state.status = 'idle';
         state.items = payload.items;
+        state.savedItems = payload.items;
         state.dirty = false;
       })
       .addCase(saveMealPlan.rejected, (state, action) => {
@@ -94,7 +103,7 @@ const mealPlanSlice = createSlice({
   },
 });
 
-export const { setWeekStart, setSlot, removeSlot, setSlotServings, clearLocal } = mealPlanSlice.actions;
+export const { setWeekStart, discardUnsaved, setSlot, removeSlot, setSlotServings, clearLocal } = mealPlanSlice.actions;
 
 export const selectMealPlan = (state) => state.mealPlan;
 export const selectItems = (state) => state.mealPlan.items;

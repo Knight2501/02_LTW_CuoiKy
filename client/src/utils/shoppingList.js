@@ -1,6 +1,3 @@
-// client/src/utils/shoppingList.js
-// Gộp nguyên liệu của cả tuần theo (name + unit).
-// Số lượng = ingredient.quantity × (item.servings / recipe.servings), làm tròn 2 chữ số, sắp theo tên.
 export const buildShoppingList = (items = []) => {
   const merged = items.reduce((acc, item) => {
     const recipe = item.recipe;

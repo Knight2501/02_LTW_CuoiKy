@@ -1,5 +1,3 @@
-// client/src/api/mealPlans.api.js
-// Chủ sở hữu: D (Thực đơn/Tích hợp)
 import { http } from './http.js';
 
 export const mealPlansApi = {
