@@ -1,4 +1,3 @@
-// client/src/context/FavoritesContext.jsx
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { favoritesApi } from '../api/favorites.api.js';
 import { useAuth } from './AuthContext.jsx';
@@ -9,10 +8,9 @@ const FavoritesProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [loading, setLoading] = useState(false);
-  const idsRef = useRef([]); // bản mới nhất để toggle không phụ thuộc closure cũ
+  const idsRef = useRef([]);
   idsRef.current = favoriteIds;
 
-  // Chỉ tải danh sách id khi đã đăng nhập; đăng xuất thì xóa sạch
   useEffect(() => {
     if (!isAuthenticated) {
       setFavoriteIds([]);
@@ -33,7 +31,6 @@ const FavoritesProvider = ({ children }) => {
   const idSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const isFavorite = useCallback((id) => idSet.has(id), [idSet]);
 
-  // Cập nhật lạc quan (optimistic): đổi UI ngay, hoàn tác nếu API lỗi
   const toggleFavorite = useCallback(async (id) => {
     const wasFavorite = idsRef.current.includes(id);
     setFavoriteIds((ids) => (wasFavorite ? ids.filter((x) => x !== id) : [...ids, id]));
@@ -45,9 +42,21 @@ const FavoritesProvider = ({ children }) => {
     }
   }, []);
 
+  const addFavorite = useCallback(async (id) => {
+    if (idsRef.current.includes(id)) return false;
+    setFavoriteIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    try {
+      await favoritesApi.add(id);
+      return true;
+    } catch (err) {
+      setFavoriteIds((ids) => ids.filter((x) => x !== id));
+      throw err;
+    }
+  }, []);
+
   const value = useMemo(
-    () => ({ favoriteIds, isFavorite, toggleFavorite, loading }),
-    [favoriteIds, isFavorite, toggleFavorite, loading]
+    () => ({ favoriteIds, isFavorite, toggleFavorite, addFavorite, loading }),
+    [favoriteIds, isFavorite, toggleFavorite, addFavorite, loading]
   );
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 };
