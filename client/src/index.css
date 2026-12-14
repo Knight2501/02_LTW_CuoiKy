@@ -3,12 +3,113 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --theme-x: 50%;
+    --theme-y: 0%;
+  }
+
   html {
     scroll-behavior: smooth;
+    font-size: 15px;
+    font-family: 'Roboto Variable', Roboto, Arial, system-ui, -apple-system, sans-serif;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 14.25px;
+    }
+  }
+
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: 'Roboto Variable', Roboto, Arial, system-ui, -apple-system, sans-serif;
+  }
+
+  a,
+  button,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hiệu ứng chuyển động nhẹ tinh tế khi rê chuột trên mọi nút bấm, liên kết, tab và icon (chỉ kích hoạt trên thiết bị có chuột thật) */
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled),
+    a,
+    [role='button'],
+    [role='tab'] {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+      transition-duration: 280ms;
+      transition-timing-function: var(--ease-ios);
+    }
+
+    button:not(:disabled):not([data-backdrop]):hover,
+    [role='tab']:hover {
+      translate: 0 -1.5px;
+      scale: 1.018;
+    }
+
+    button:not(:disabled):not([data-backdrop]):active,
+    [role='tab']:active {
+      translate: 0 0.5px;
+      scale: 0.968;
+    }
+
+    /* Các mục liên kết trong sidebar và dropdown trượt ngang nhẹ sang phải khi hover */
+    aside a:hover,
+    [role='menu'] a:hover,
+    [role='menu'] button:not(:disabled):hover {
+      translate: 3px 0;
+      scale: 1;
+    }
+
+    /* Liên kết trên header và chân trang nhấc nhẹ khi hover */
+    header a:hover,
+    footer a:hover {
+      translate: 0 -1.5px;
+    }
+
+    /* Icon bên trong nút/liên kết nảy nhẹ tinh tế khi hover */
+    button:not(:disabled) svg,
+    a svg {
+      transition: transform 280ms var(--ease-spring), scale 280ms var(--ease-spring);
+    }
+
+    button:not(:disabled):hover svg,
+    header a:hover svg,
+    aside a:hover svg {
+      scale: 1.07;
+    }
+
+    /* Thẻ món ăn phóng nhẹ tinh tế khi rê chuột */
+    article.metallic-card-rim {
+      transition: transform 420ms var(--ease-ios), scale 420ms var(--ease-ios), box-shadow 360ms var(--ease-ios);
+    }
+
+    article.metallic-card-rim:hover {
+      scale: 1.014;
+    }
+
+    /* Ô tìm kiếm / ô nhập liệu có phản hồi viền & nhấc siêu nhẹ khi hover */
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):hover,
+    select:hover,
+    textarea:hover {
+      border-color: rgba(234, 88, 12, 0.35);
+    }
   }
 
   body {
-    @apply bg-[#faf8f5] text-stone-800 antialiased transition-colors duration-300 dark:bg-stone-950 dark:text-stone-100;
+    @apply min-h-screen bg-[#f6f4f0] text-stone-800 antialiased transition-colors duration-300 dark:bg-[#0f0d0c] dark:text-stone-100;
   }
 
   :focus-visible {
@@ -16,45 +117,807 @@
   }
 }
 
+/* ===== CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI MƯỢT NHƯ iOS (VIEW TRANSITION RADIAL) ===== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: iosThemeReveal 520ms var(--ease-ios) both;
+}
+
+@keyframes iosThemeReveal {
+  from {
+    clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 0%));
+  }
+}
+
+/* ===== KEYFRAMES HOẠT ẢNH CHUẨN iOS ===== */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+@keyframes scaleSpring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes iosPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes iosBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes iosBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes iosModalIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosModalOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.95);
+  }
+}
+
+@keyframes iosSheetIn {
+  0% {
+    opacity: 0.4;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes iosSheetOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes iosDrawerIn {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes iosDrawerOut {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-104%, 0, 0);
+  }
+}
+
+@keyframes iosMenuIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosMenuOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.94);
+  }
+}
+
+@keyframes iosFabIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosFabOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.82);
+  }
+}
+
+@keyframes heartRingBurst {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes dblTapHeartBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.24);
+  }
+  62% {
+    opacity: 0.96;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18) translateY(-10px);
+  }
+}
+
+@keyframes dblTapUnheart {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  28% {
+    opacity: 0.95;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.65) translateY(8px);
+  }
+}
+
+@keyframes favTargetCatch {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.16);
+  }
+  68% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes favArrivalRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes favPlusOne {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+  }
+}
+
+@keyframes themeIconPop {
+  0% {
+    opacity: 0;
+    transform: rotate(-65deg) scale(0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
   }
 }
 
 @keyframes floatSlow {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px) rotate(1.5deg);
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes orbDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sheenMove {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes heroDissolveIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.024);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroDissolveOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.012);
+  }
+}
+
+@keyframes heroTextGlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabPanelGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.32);
+  }
+  60% {
+    transform: scale(0.88);
+  }
+  82% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ===== HỆ BỀ MẶT PHẲNG MỊN CHUYÊN NGHIỆP (CHUYỂN MÀU TINH TẾ, KHÔNG BÓNG LOÁ / CHÓI SÁNG) ===== */
+@layer components {
+  .liquid-glass {
+    background: #ffffff;
+    border: 1px solid rgba(24, 24, 27, 0.08);
+    box-shadow: 0 2px 10px -4px rgba(24, 24, 27, 0.06);
+  }
+
+  .dark .liquid-glass {
+    background: #211e1c;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55);
+  }
+
+  .liquid-glass-strong {
+    background: #ffffff;
+    border: 1px solid rgba(24, 24, 27, 0.1);
+    box-shadow: 0 18px 44px -14px rgba(24, 24, 27, 0.18);
+  }
+
+  .dark .liquid-glass-strong {
+    background: #24211f;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 52px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  .liquid-glass-nav {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-color: rgba(24, 24, 27, 0.08);
+    transform: translateZ(0);
+  }
+
+  .dark .liquid-glass-nav {
+    background: rgba(26, 23, 21, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-color: rgba(255, 255, 255, 0.08);
+    transform: translateZ(0);
+  }
+
+  @media (max-width: 767px) {
+    .liquid-glass-nav {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .dark .liquid-glass-nav {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  /* Tối ưu bỏ qua layout/paint cho thẻ món ăn nằm ngoài khung nhìn khi cuộn trang dài */
+  .recipe-card-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+
+  /* Bỏ highlight xám mặc định khi chạm trên iOS/Android giúp cảm giác bấm nhạy như app native */
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Vị trí hình tròn thu gọn bên trái: nằm ở đúng khoảng 1/3 từ mép trái màn hình tới mép trái banner trên desktop */
+  @media (min-width: 1024px) {
+    .header-orb-compact {
+      margin-left: calc((max(0px, (100vw - 1380px) / 2) + 21.5rem) / 3 - 3.125rem);
+    }
+  }
+
+  .liquid-glass-pill {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid rgba(24, 24, 27, 0.1);
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    transition:
+      transform 280ms var(--ease-ios),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .liquid-glass-pill:hover {
+    background: #f5f2ed;
+    border-color: rgba(234, 88, 12, 0.35);
+    box-shadow: 0 4px 12px -4px rgba(24, 24, 27, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .liquid-glass-pill:active {
+    transform: translateY(0.5px) scale(0.968);
+  }
+
+  .dark .liquid-glass-pill {
+    background: #292524;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  .dark .liquid-glass-pill:hover {
+    background: #35302e;
+    border-color: rgba(245, 114, 22, 0.45);
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  }
+
+  .liquid-btn-primary {
+    position: relative;
+    background: #e66012;
+    color: #ffffff;
+    border: 1px solid #d4540c;
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.18);
+    transition:
+      transform 280ms var(--ease-ios),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .liquid-btn-primary:hover {
+    background: #f27022;
+    border-color: #e66012;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.25);
+  }
+
+  .liquid-btn-primary:active {
+    background: #cc520c;
+    transform: translateY(0.5px) scale(0.965);
+  }
+
+  .liquid-btn-danger {
+    position: relative;
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #b91c1c;
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.2);
+    transition:
+      transform 280ms var(--ease-ios),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .liquid-btn-danger:hover {
+    background: #ef4444;
+    border-color: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.28);
+  }
+
+  .liquid-btn-danger:active {
+    background: #b91c1c;
+    transform: translateY(0.5px) scale(0.965);
+  }
+
+  /* Thanh chứa tab lướt phẳng gọn, chuyển màu sạch */
+  .glide-track {
+    background: #edeae4;
+    border: 1px solid rgba(24, 24, 27, 0.07);
+  }
+
+  .dark .glide-track {
+    background: #1c1917;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Viền ánh kim champagne-vàng đồng siêu mảnh (1px) tiết chế nhẹ nhàng cho thẻ món ăn */
+  .metallic-card-rim {
+    position: relative;
+    border: 0 !important;
+  }
+
+  .metallic-card-rim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 146, 78, 0.48) 0%,
+      rgba(232, 206, 158, 0.72) 28%,
+      rgba(168, 122, 62, 0.38) 54%,
+      rgba(222, 188, 128, 0.56) 78%,
+      rgba(156, 112, 56, 0.44) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
+
+  .dark .metallic-card-rim::before {
+    background: linear-gradient(
+      135deg,
+      rgba(224, 188, 126, 0.36) 0%,
+      rgba(186, 142, 82, 0.2) 30%,
+      rgba(234, 208, 160, 0.32) 55%,
+      rgba(170, 128, 72, 0.22) 78%,
+      rgba(218, 182, 120, 0.34) 100%
+    );
+  }
+
+  .dark .metallic-card-rim:hover::before {
+    background: linear-gradient(
+      135deg,
+      rgba(238, 198, 134, 0.48) 0%,
+      rgba(204, 156, 92, 0.3) 30%,
+      rgba(244, 218, 172, 0.42) 55%,
+      rgba(186, 142, 82, 0.32) 78%,
+      rgba(232, 194, 130, 0.46) 100%
+    );
+  }
+
+  /* Lớp làm mờ nhẹ (4px) chỉ ôm dịu ở góc dưới bên trái nơi đặt chữ & nút, để toàn bộ phần giữa và mặt món ăn luôn rõ nét */
+  .hero-soft-blur-veil {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    mask-image: radial-gradient(
+      ellipse 62% 72% at 0% 100%,
+      #000000 0%,
+      rgba(0, 0, 0, 0.78) 42%,
+      rgba(0, 0, 0, 0.28) 68%,
+      transparent 95%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 62% 72% at 0% 100%,
+      #000000 0%,
+      rgba(0, 0, 0, 0.78) 42%,
+      rgba(0, 0, 0, 0.28) 68%,
+      transparent 95%
+    );
+  }
+
+  .liquid-input {
+    @apply w-full rounded-xl border border-stone-900/10 bg-white px-4 py-2.5 text-sm text-stone-800 transition-all duration-200 placeholder:text-stone-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-white/[0.12] dark:bg-[#23201e] dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:border-brand-400 dark:focus:bg-[#292524];
+  }
+
+  .no-number-spinner::-webkit-outer-spin-button,
+  .no-number-spinner::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .no-number-spinner {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  /* Marquee trượt món ăn vô hạn mượt mà */
+  .marquee-viewport {
+    position: relative;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 1.15rem;
+    animation: marqueeLeft 38s linear infinite;
+    will-change: transform;
+  }
+
+  .marquee-viewport:hover .marquee-track,
+  .marquee-viewport:focus-within .marquee-track {
+    animation-play-state: paused;
   }
 }
 
 @layer utilities {
   .animate-fade-up {
-    animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 0.48s var(--ease-ios) both;
+  }
+
+  .animate-spring-in {
+    animation: scaleSpring 0.3s var(--ease-spring) both;
+  }
+
+  .animate-ios-page {
+    animation: iosPageEnter 0.38s var(--ease-ios) both;
+  }
+
+  .animate-ios-backdrop-in {
+    animation: iosBackdropIn 0.26s var(--ease-ios) both;
+  }
+
+  .animate-ios-backdrop-out {
+    animation: iosBackdropOut 0.2s ease-out both;
+  }
+
+  /* Trên điện thoại: hộp thoại trượt lên như iOS bottom-sheet; trên máy tính: bung spring ở giữa màn hình */
+  .animate-ios-modal-in {
+    animation: iosSheetIn 0.38s var(--ease-ios) both;
+  }
+
+  .animate-ios-modal-out {
+    animation: iosSheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  @media (min-width: 640px) {
+    .animate-ios-modal-in {
+      animation: iosModalIn 0.36s var(--ease-ios) both;
+    }
+
+    .animate-ios-modal-out {
+      animation: iosModalOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+  }
+
+  .animate-ios-dialog-in {
+    animation: iosModalIn 0.34s var(--ease-ios) both;
+  }
+
+  .animate-ios-dialog-out {
+    animation: iosModalOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  .animate-ios-drawer-in {
+    animation: iosDrawerIn 0.38s var(--ease-ios) both;
+  }
+
+  .animate-ios-drawer-out {
+    animation: iosDrawerOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  .animate-ios-menu-in {
+    animation: iosMenuIn 0.3s var(--ease-spring) both;
+  }
+
+  .animate-ios-menu-out {
+    animation: iosMenuOut 0.18s ease-out both;
+  }
+
+  .animate-ios-fab-in {
+    animation: iosFabIn 0.36s var(--ease-spring) both;
+  }
+
+  .animate-ios-fab-out {
+    animation: iosFabOut 0.2s ease-out both;
+  }
+
+  .animate-heart-ring {
+    animation: heartRingBurst 0.52s var(--ease-ios) forwards;
+  }
+
+  .animate-dbltap-heart {
+    animation: dblTapHeartBurst 0.54s var(--ease-ios) forwards;
+  }
+
+  .animate-dbltap-unheart {
+    animation: dblTapUnheart 0.48s var(--ease-ios) forwards;
+  }
+
+  .animate-fav-arrival-ring {
+    animation: favArrivalRing 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-fav-plus-one {
+    animation: favPlusOne 0.52s var(--ease-ios) forwards;
+  }
+
+  .fav-target-catch {
+    animation: favTargetCatch 0.52s var(--ease-spring);
+  }
+
+  .animate-theme-pop {
+    animation: themeIconPop 0.38s var(--ease-spring) both;
   }
 
   .animate-float-slow {
-    animation: floatSlow 5.5s ease-in-out infinite;
+    animation: floatSlow 6s ease-in-out infinite;
   }
 
   .animate-float-slow-delayed {
-    animation: floatSlow 6.5s ease-in-out 1.2s infinite;
+    animation: floatSlow 6.8s ease-in-out 1.2s infinite;
+  }
+
+  .animate-orb-drift {
+    animation: orbDrift 18s ease-in-out infinite;
+  }
+
+  .animate-heart-pop {
+    animation: heartPop 0.44s var(--ease-spring);
+  }
+
+  .animate-hero-dissolve-in {
+    animation: heroDissolveIn 0.85s var(--ease-ios) both;
+  }
+
+  .animate-hero-dissolve-out {
+    animation: heroDissolveOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .animate-hero-text-in {
+    animation: heroTextGlideIn 0.55s var(--ease-ios) 0.1s both;
+  }
+
+  .animate-tab-glide {
+    animation: tabPanelGlide 0.34s var(--ease-ios) both;
   }
 
   .sidebar-scroll::-webkit-scrollbar {
     width: 5px;
   }
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
   .sidebar-scroll::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-stone-300/80 dark:bg-stone-700/80;
+    @apply rounded-full bg-stone-400/35 hover:bg-stone-500/55 dark:bg-stone-600/50 dark:hover:bg-stone-500/70;
   }
 }
 
@@ -63,8 +926,44 @@
     scroll-behavior: auto;
   }
   .animate-fade-up,
+  .animate-spring-in,
+  .animate-ios-page,
+  .animate-ios-backdrop-in,
+  .animate-ios-backdrop-out,
+  .animate-ios-modal-in,
+  .animate-ios-modal-out,
+  .animate-ios-dialog-in,
+  .animate-ios-dialog-out,
+  .animate-ios-drawer-in,
+  .animate-ios-drawer-out,
+  .animate-ios-menu-in,
+  .animate-ios-menu-out,
+  .animate-ios-fab-in,
+  .animate-ios-fab-out,
+  .animate-heart-ring,
+  .animate-theme-pop,
   .animate-float-slow,
-  .animate-float-slow-delayed {
+  .animate-float-slow-delayed,
+  .animate-orb-drift,
+  .animate-heart-pop,
+  .animate-hero-dissolve-in,
+  .animate-hero-dissolve-out,
+  .animate-hero-text-in,
+  .animate-tab-glide,
+  .marquee-track {
     animation: none !important;
+  }
+}
+
+@media print {
+  header,
+  aside,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }

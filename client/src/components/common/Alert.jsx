@@ -1,19 +1,31 @@
-// client/src/components/common/Alert.jsx
+import { AlertCircleIcon, CloseIcon } from '../icons/BepNhaIcons.jsx';
+
 const STYLES = {
-  error: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300',
-  success: 'border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300',
-  info: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300',
+  error:
+    'border-rose-200/80 bg-rose-50/85 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/65 dark:text-rose-200',
+  success:
+    'border-emerald-200/80 bg-emerald-50/85 text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/65 dark:text-emerald-200',
+  info:
+    'border-sky-200/80 bg-sky-50/85 text-sky-800 dark:border-sky-900/70 dark:bg-sky-950/65 dark:text-sky-200',
 };
 
 const Alert = ({ type = 'error', children, onClose }) => (
   <div
     role={type === 'error' ? 'alert' : 'status'}
-    className={`flex items-start justify-between gap-3 rounded-lg border p-3 text-sm ${STYLES[type] ?? STYLES.error}`}
+    className={`animate-spring-in flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-sm font-medium shadow-sm backdrop-blur-md ${STYLES[type] ?? STYLES.error}`}
   >
-    <div>{children}</div>
+    <div className="flex items-center gap-2.5">
+      <AlertCircleIcon size={22} type={type} />
+      <div>{children}</div>
+    </div>
     {onClose && (
-      <button type="button" onClick={onClose} aria-label="Đóng thông báo" className="font-bold leading-none">
-        ×
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Đóng thông báo"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full opacity-75 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
+      >
+        <CloseIcon size={14} />
       </button>
     )}
   </div>

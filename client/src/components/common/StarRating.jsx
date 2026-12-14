@@ -1,20 +1,19 @@
-// client/src/components/common/StarRating.jsx
-const SIZES = { sm: 'text-base', md: 'text-xl', lg: 'text-3xl' };
+import { StarIcon } from '../icons/BepNhaIcons.jsx';
 
-// readOnly = true: chỉ hiển thị. Muốn chọn sao: truyền onChange và readOnly={false}
-// size: 'sm' | 'md' | 'lg'
+const SIZES = { sm: 18, md: 22, lg: 30 };
+
 const StarRating = ({ value = 0, onChange, readOnly = true, size = 'md' }) => {
   const interactive = Boolean(onChange) && !readOnly;
-  const sizeClass = SIZES[size] ?? SIZES.md;
+  const px = SIZES[size] ?? SIZES.md;
 
   return (
     <span
-      className={`inline-flex ${sizeClass}`}
+      className="inline-flex items-center gap-0.5"
       role={interactive ? 'radiogroup' : 'img'}
       aria-label={interactive ? 'Chọn số sao' : `${value} trên 5 sao`}
     >
       {[1, 2, 3, 4, 5].map((n) => {
-        const star = <span className={n <= Math.round(value) ? 'text-amber-400' : 'text-stone-300'}>★</span>;
+        const filled = n <= Math.round(value);
         return interactive ? (
           <button
             key={n}
@@ -23,11 +22,14 @@ const StarRating = ({ value = 0, onChange, readOnly = true, size = 'md' }) => {
             aria-checked={n === value}
             aria-label={`${n} sao`}
             onClick={() => onChange(n)}
+            className="transition-transform duration-150 hover:scale-125 active:scale-95"
           >
-            {star}
+            <StarIcon size={px} filled={filled} />
           </button>
         ) : (
-          <span key={n}>{star}</span>
+          <span key={n} className="inline-flex">
+            <StarIcon size={px} filled={filled} />
+          </span>
         );
       })}
     </span>
