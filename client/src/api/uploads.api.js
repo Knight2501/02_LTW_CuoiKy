@@ -1,11 +1,9 @@
-// client/src/api/uploads.api.js
-// Chủ sở hữu: B (Công thức)
 import { http } from './http.js';
 
 export const uploadsApi = {
   uploadImage: (file) => {
     const formData = new FormData();
-    formData.append('image', file); // field "image"
+    formData.append('image', file);
     return http.post('/uploads', formData);
   },
 };
