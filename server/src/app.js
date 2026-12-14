@@ -24,11 +24,12 @@ app.use(
 );
 app.get('/uploads/:filename', async (req, res, next) => {
   try {
-    const file = await Upload.findOne({ filename: req.params.filename }).lean();
-    if (!file) return next();
+    const file = await Upload.findOne({ filename: req.params.filename });
+    if (!file || !file.data) return next();
+    const buf = Buffer.isBuffer(file.data) ? file.data : Buffer.from(file.data.buffer);
     res.set('Content-Type', file.contentType);
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
-    return res.send(file.data);
+    return res.send(buf);
   } catch (err) {
     return next(err);
   }
