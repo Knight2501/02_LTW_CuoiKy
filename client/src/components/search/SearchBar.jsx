@@ -1,8 +1,6 @@
-// client/src/components/search/SearchBar.jsx
 import { useEffect, useRef, useState } from 'react';
 import useDebounce from '../../hooks/useDebounce.js';
 
-// Chỉ gọi onSearch sau khi người dùng ngừng gõ 400 ms
 const SearchBar = ({ value = '', onSearch, placeholder = 'Tìm theo tên món…', label = 'Tìm theo tên món' }) => {
   const [text, setText] = useState(value);
   const debounced = useDebounce(text, 400);
@@ -15,7 +13,6 @@ const SearchBar = ({ value = '', onSearch, placeholder = 'Tìm theo tên món…
     }
   }, [debounced, onSearch]);
 
-  // Giá trị đổi từ bên ngoài (xóa bộ lọc, nút Back)
   useEffect(() => {
     if (value !== lastSent.current) {
       lastSent.current = value;
@@ -25,14 +22,16 @@ const SearchBar = ({ value = '', onSearch, placeholder = 'Tìm theo tên món…
 
   return (
     <div role="search">
-      <label htmlFor="search-bar" className="mb-1 block text-sm font-medium">{label}</label>
+      <label htmlFor="search-bar" className="mb-1.5 block text-sm font-semibold text-stone-800 dark:text-stone-200">
+        {label}
+      </label>
       <input
         id="search-bar"
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-stone-600 dark:bg-stone-800"
+        className="liquid-input"
       />
     </div>
   );
