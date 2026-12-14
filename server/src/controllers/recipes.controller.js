@@ -1,4 +1,3 @@
-// server/src/controllers/recipes.controller.js
 import Recipe from '../models/Recipe.js';
 import Category from '../models/Category.js';
 import User from '../models/User.js';
@@ -7,6 +6,7 @@ import Favorite from '../models/Favorite.js';
 import { HttpError } from '../utils/HttpError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
+import { notifyUser, notifyAdmins } from '../utils/notify.js';
 
 const SORTS = {
   newest: { createdAt: -1, _id: -1 },
@@ -16,16 +16,17 @@ const SORTS = {
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Gắn category + author (RecipeSummary, CONTRACT §5.7) bằng 2 truy vấn $in cho cả trang
 export const toSummaries = async (recipes, { withRejectReason = false } = {}) => {
   const catIds = [...new Set(recipes.map((r) => String(r.categoryId)))];
   const userIds = [...new Set(recipes.map((r) => String(r.authorId)))];
   const [cats, users] = await Promise.all([
     Category.find({ _id: { $in: catIds } }).select('name').lean(),
-    User.find({ _id: { $in: userIds } }).select('name').lean(),
+    User.find({ _id: { $in: userIds } }).select('name avatarUrl').lean(),
   ]);
   const catMap = new Map(cats.map((c) => [String(c._id), { _id: c._id, name: c.name }]));
-  const userMap = new Map(users.map((u) => [String(u._id), { _id: u._id, name: u.name }]));
+  const userMap = new Map(
+    users.map((u) => [String(u._id), { _id: u._id, name: u.name, avatarUrl: u.avatarUrl || '' }])
+  );
   return recipes.map((r) => ({
     _id: r._id,
     title: r.title,
@@ -73,7 +74,6 @@ const findOr404 = async (id) => {
 
 const isOwner = (recipe, user) => Boolean(user) && String(recipe.authorId) === user.id;
 
-// GET /api/recipes — chỉ công thức đã duyệt
 export const listRecipes = asyncHandler(async (req, res) => {
   const { q, categoryId, difficulty, maxTime, minRating, sort = 'newest' } = req.query;
   const { page, limit, skip } = parsePagination(req.query);
@@ -92,7 +92,21 @@ export const listRecipes = asyncHandler(async (req, res) => {
   res.json({ data: await toSummaries(items), meta: buildMeta(page, limit, total) });
 });
 
-// GET /api/recipes/mine — mọi trạng thái của chính mình
+export const showcaseRecipes = asyncHandler(async (_req, res) => {
+  const items = await Recipe.find({
+    status: 'approved',
+    coverImageUrl: { $exists: true, $ne: '' },
+  })
+    .select('title description coverImageUrl categoryId authorId cookTimeMinutes difficulty servings ratingAvg ratingCount status createdAt')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const summaries = await toSummaries(items);
+  const descMap = new Map(items.map((r) => [String(r._id), r.description || '']));
+  const data = summaries.map((s) => ({ ...s, description: descMap.get(String(s._id)) ?? '' }));
+  res.json({ data });
+});
+
 export const mineRecipes = asyncHandler(async (req, res) => {
   const { status } = req.query;
   const { page, limit, skip } = parsePagination(req.query);
@@ -105,7 +119,6 @@ export const mineRecipes = asyncHandler(async (req, res) => {
   res.json({ data: await toSummaries(items, { withRejectReason: true }), meta: buildMeta(page, limit, total) });
 });
 
-// GET /api/recipes/:id — pending/rejected chỉ Owner hoặc Admin xem được, người khác nhận 404
 export const getRecipe = asyncHandler(async (req, res) => {
   const recipe = await findOr404(req.params.id);
   const canSee = recipe.status === 'approved' || isOwner(recipe, req.user) || req.user?.role === 'admin';
@@ -113,14 +126,30 @@ export const getRecipe = asyncHandler(async (req, res) => {
   res.json({ data: await toDetail(recipe) });
 });
 
-// POST /api/recipes — luôn tạo ở trạng thái pending
 export const createRecipe = asyncHandler(async (req, res) => {
   await assertCategoryExists(req.body.categoryId);
   const created = await Recipe.create({ ...req.body, authorId: req.user.id, status: 'pending' });
-  res.status(201).json({ data: await toDetail(await Recipe.findById(created._id).lean()) });
+  const detail = await toDetail(await Recipe.findById(created._id).lean());
+  const authorName = detail.author?.name ?? 'Thành viên';
+
+  await Promise.all([
+    notifyUser(req.user.id, {
+      type: 'recipe',
+      title: 'Đã đăng công thức mới',
+      message: `Món "${detail.title}" đã được gửi thành công và đang chờ Quản trị viên duyệt.`,
+      link: '/my-recipes?status=pending',
+    }),
+    notifyAdmins({
+      type: 'admin_recipe',
+      title: 'Công thức mới chờ duyệt',
+      message: `${authorName} vừa đăng món "${detail.title}" cần được xem xét duyệt.`,
+      link: '/admin/recipes',
+    }),
+  ]);
+
+  res.status(201).json({ data: detail });
 });
 
-// PUT /api/recipes/:id — chỉ Owner; sửa xong quay về pending
 export const updateRecipe = asyncHandler(async (req, res) => {
   const recipe = await findOr404(req.params.id);
   if (!isOwner(recipe, req.user)) {
@@ -132,10 +161,27 @@ export const updateRecipe = asyncHandler(async (req, res) => {
     { ...req.body, status: 'pending', rejectReason: '' },
     { new: true, runValidators: true }
   ).lean();
-  res.json({ data: await toDetail(updated) });
+  const detail = await toDetail(updated);
+  const authorName = detail.author?.name ?? 'Thành viên';
+
+  await Promise.all([
+    notifyUser(req.user.id, {
+      type: 'recipe',
+      title: 'Đã chỉnh sửa công thức',
+      message: `Món "${detail.title}" đã được cập nhật và đang chờ Quản trị viên duyệt lại.`,
+      link: '/my-recipes?status=pending',
+    }),
+    notifyAdmins({
+      type: 'admin_recipe',
+      title: 'Công thức vừa sửa chờ duyệt',
+      message: `${authorName} vừa cập nhật món "${detail.title}" cần được duyệt lại.`,
+      link: '/admin/recipes',
+    }),
+  ]);
+
+  res.json({ data: detail });
 });
 
-// DELETE /api/recipes/:id — Owner hoặc Admin; xóa luôn review + favorite của công thức
 export const deleteRecipe = asyncHandler(async (req, res) => {
   const recipe = await findOr404(req.params.id);
   if (!isOwner(recipe, req.user) && req.user.role !== 'admin') {
@@ -146,5 +192,16 @@ export const deleteRecipe = asyncHandler(async (req, res) => {
     Review.deleteMany({ recipeId: recipe._id }),
     Favorite.deleteMany({ recipeId: recipe._id }),
   ]);
+
+  const deletedByAdmin = !isOwner(recipe, req.user);
+  await notifyUser(recipe.authorId, {
+    type: 'recipe',
+    title: 'Công thức đã bị xóa',
+    message: deletedByAdmin
+      ? `Món "${recipe.title}" của bạn đã bị Quản trị viên xóa khỏi hệ thống.`
+      : `Bạn đã xóa thành công công thức "${recipe.title}".`,
+    link: '/my-recipes',
+  });
+
   res.json({ data: { _id: recipe._id } });
 });

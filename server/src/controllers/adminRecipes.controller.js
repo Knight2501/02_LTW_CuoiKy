@@ -1,11 +1,10 @@
-// server/src/controllers/adminRecipes.controller.js
 import Recipe from '../models/Recipe.js';
 import { HttpError } from '../utils/HttpError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
 import { toSummaries, toDetail } from './recipes.controller.js';
+import { notifyUser } from '../utils/notify.js';
 
-// GET /api/admin/recipes?status=pending|approved|rejected (mặc định pending)
 export const adminListRecipes = asyncHandler(async (req, res) => {
   const { status = 'pending' } = req.query;
   const { page, limit, skip } = parsePagination(req.query);
@@ -16,7 +15,6 @@ export const adminListRecipes = asyncHandler(async (req, res) => {
   res.json({ data: await toSummaries(items, { withRejectReason: true }), meta: buildMeta(page, limit, total) });
 });
 
-// PATCH /api/admin/recipes/:id/status { status, rejectReason? }
 export const adminSetStatus = asyncHandler(async (req, res) => {
   const { status, rejectReason } = req.body;
   const updated = await Recipe.findByIdAndUpdate(
@@ -25,5 +23,22 @@ export const adminSetStatus = asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   ).lean();
   if (!updated) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy công thức');
+
+  if (status === 'approved') {
+    await notifyUser(updated.authorId, {
+      type: 'recipe',
+      title: 'Công thức đã được duyệt',
+      message: `Món "${updated.title}" của bạn đã được Quản trị viên duyệt và hiển thị công khai!`,
+      link: `/recipes/${updated._id}`,
+    });
+  } else if (status === 'rejected') {
+    await notifyUser(updated.authorId, {
+      type: 'recipe',
+      title: 'Công thức bị từ chối',
+      message: `Món "${updated.title}" chưa được duyệt.${rejectReason ? ` Lý do: ${rejectReason}` : ''}`,
+      link: '/my-recipes?status=rejected',
+    });
+  }
+
   res.json({ data: await toDetail(updated) });
 });

@@ -1,4 +1,3 @@
-// server/src/routes/adminStats.routes.js
 import { Router } from 'express';
 import { topRated } from '../controllers/adminStats.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';

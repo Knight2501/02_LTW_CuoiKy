@@ -1,4 +1,3 @@
-// server/src/routes/adminReviews.routes.js
 import { Router } from 'express';
 import { adminListReviews, adminSetHidden } from '../controllers/adminReviews.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';

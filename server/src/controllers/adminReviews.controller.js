@@ -1,12 +1,11 @@
-// server/src/controllers/adminReviews.controller.js
 import Review from '../models/Review.js';
 import Recipe from '../models/Recipe.js';
 import { HttpError } from '../utils/HttpError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
 import { recalcRating, withUsers } from './reviews.controller.js';
+import { notifyUser } from '../utils/notify.js';
 
-// GET /api/admin/reviews?hidden=true|false — Review + recipe: { _id, title }
 export const adminListReviews = asyncHandler(async (req, res) => {
   const { hidden } = req.query;
   const { page, limit, skip } = parsePagination(req.query);
@@ -21,11 +20,17 @@ export const adminListReviews = asyncHandler(async (req, res) => {
   res.json({ data, meta: buildMeta(page, limit, total) });
 });
 
-// PATCH /api/admin/reviews/:id/hidden { isHidden } — ẩn/hiện rồi tính lại điểm
 export const adminSetHidden = asyncHandler(async (req, res) => {
   const review = await Review.findByIdAndUpdate(req.params.id, { isHidden: req.body.isHidden }, { new: true }).lean();
   if (!review) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy đánh giá');
   await recalcRating(review.recipeId);
+  const recipeDoc = await Recipe.findById(review.recipeId).select('title').lean();
+  await notifyUser(review.userId, {
+    type: 'review',
+    title: req.body.isHidden ? 'Bình luận của bạn đã bị ẩn' : 'Bình luận của bạn đã được hiện lại',
+    message: `Quản trị viên đã ${req.body.isHidden ? 'ẩn' : 'hiển thị lại'} đánh giá của bạn ở món "${recipeDoc?.title ?? 'công thức'}".`,
+    link: `/recipes/${review.recipeId}`,
+  });
   const [shaped] = await withUsers([review]);
   res.json({ data: shaped });
 });

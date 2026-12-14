@@ -1,4 +1,3 @@
-// server/src/routes/mealPlans.routes.js
 import { Router } from 'express';
 import { getMealPlan, saveMealPlan, deleteMealPlan } from '../controllers/mealPlans.controller.js';
 import { requireAuth } from '../middleware/auth.js';

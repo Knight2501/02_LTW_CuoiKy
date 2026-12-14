@@ -1,15 +1,12 @@
-// server/src/validators/mealPlan.validator.js
 import { z } from 'zod';
 
 const MEALS = ['breakfast', 'lunch', 'dinner'];
 
-// "YYYY-MM-DD" có thật trong lịch và là Thứ Hai
 const isMonday = (s) => {
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s && d.getUTCDay() === 1;
 };
 
-// req.params
 export const weekStartParamsSchema = z.object({
   weekStart: z
     .string()
@@ -24,7 +21,6 @@ const itemSchema = z.object({
   servings: z.coerce.number().int('Khẩu phần phải là số nguyên').min(1, 'Khẩu phần tối thiểu 1').max(50, 'Khẩu phần tối đa 50').optional().default(1),
 });
 
-// PUT /api/meal-plans/:weekStart — tối đa 21 ô, không trùng (day, meal)
 export const mealPlanSchema = z.object({
   items: z
     .array(itemSchema)

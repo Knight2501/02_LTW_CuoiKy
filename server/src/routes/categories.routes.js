@@ -1,4 +1,3 @@
-// server/src/routes/categories.routes.js
 import { Router } from 'express';
 import {
   listCategories,

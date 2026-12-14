@@ -1,7 +1,5 @@
-// server/src/seeds/mealPlans.seed.js
 import MealPlan from '../models/MealPlan.js';
 
-// Ngày Thứ Hai của tuần hiện tại, "YYYY-MM-DD"
 const currentMonday = () => {
   const now = new Date();
   const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -9,7 +7,6 @@ const currentMonday = () => {
   return d.toISOString().slice(0, 10);
 };
 
-// member1 có 1 thực đơn cho tuần hiện tại (7 ô) dùng món đã duyệt
 export const seedMealPlans = async (ctx) => {
   const member1 = ctx.users.find((u) => u.email === 'member1@demo.com');
   const approved = ctx.recipes.filter((r) => r.status === 'approved');

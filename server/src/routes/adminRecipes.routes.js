@@ -1,4 +1,3 @@
-// server/src/routes/adminRecipes.routes.js
 import { Router } from 'express';
 import { adminListRecipes, adminSetStatus } from '../controllers/adminRecipes.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';

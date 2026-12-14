@@ -4,7 +4,7 @@ const { Schema } = mongoose;
 
 const itemSchema = new Schema(
   {
-    day: { type: Number, required: true, min: 0, max: 6 }, // 0 = Thứ Hai ... 6 = Chủ Nhật
+    day: { type: Number, required: true, min: 0, max: 6 },
     meal: { type: String, enum: ['breakfast', 'lunch', 'dinner'], required: true },
     recipeId: { type: Schema.Types.ObjectId, ref: 'Recipe', required: true },
     servings: { type: Number, default: 1, min: 1, max: 50 },
@@ -15,7 +15,7 @@ const itemSchema = new Schema(
 const mealPlanSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    weekStart: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ }, // ngày Thứ Hai, "YYYY-MM-DD"
+    weekStart: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
     items: { type: [itemSchema], default: [] },
   },
   { timestamps: true }

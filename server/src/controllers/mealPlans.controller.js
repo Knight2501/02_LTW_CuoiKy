@@ -1,10 +1,9 @@
-// server/src/controllers/mealPlans.controller.js
 import MealPlan from '../models/MealPlan.js';
 import Recipe from '../models/Recipe.js';
 import { HttpError } from '../utils/HttpError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { notifyUser } from '../utils/notify.js';
 
-// MealPlan theo CONTRACT §5.7: gắn recipe (có ingredients); bỏ qua ô có công thức đã bị xóa
 const buildPlan = async (userId, weekStart) => {
   const plan = await MealPlan.findOne({ userId, weekStart }).lean();
   const items = plan?.items ?? [];
@@ -35,12 +34,10 @@ const buildPlan = async (userId, weekStart) => {
   };
 };
 
-// GET /api/meal-plans/:weekStart — chưa có thì trả items: [] (không 404)
 export const getMealPlan = asyncHandler(async (req, res) => {
   res.json({ data: await buildPlan(req.user.id, req.params.weekStart) });
 });
 
-// PUT /api/meal-plans/:weekStart — ghi đè toàn bộ tuần (upsert)
 export const saveMealPlan = asyncHandler(async (req, res) => {
   const { weekStart } = req.params;
   const { items } = req.body;
@@ -59,10 +56,18 @@ export const saveMealPlan = asyncHandler(async (req, res) => {
     { items },
     { upsert: true, new: true, runValidators: true }
   );
+  await notifyUser(req.user.id, {
+    type: 'mealplan',
+    title: items.length > 0 ? 'Đã lưu thực đơn tuần' : 'Đã xóa thực đơn tuần',
+    message:
+      items.length > 0
+        ? `Thực đơn tuần bắt đầu từ ${weekStart.split('-').reverse().join('/')} (${items.length} bữa) đã được lưu.`
+        : `Thực đơn tuần bắt đầu từ ${weekStart.split('-').reverse().join('/')} đã được làm trống.`,
+    link: '/meal-plan',
+  });
   res.json({ data: await buildPlan(req.user.id, weekStart) });
 });
 
-// DELETE /api/meal-plans/:weekStart
 export const deleteMealPlan = asyncHandler(async (req, res) => {
   const { weekStart } = req.params;
   await MealPlan.deleteOne({ userId: req.user.id, weekStart });
