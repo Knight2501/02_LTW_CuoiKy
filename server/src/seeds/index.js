@@ -1,5 +1,3 @@
-// server/src/seeds/index.js
-// Chủ sở hữu: D — runner theo CONTRACT §10: xóa sạch 6 collection rồi seed theo thứ tự cố định.
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import User from '../models/User.js';
@@ -17,7 +15,6 @@ import { seedMealPlans } from './mealPlans.seed.js';
 
 const run = async () => {
   await connectDB();
-  // Xóa sạch 6 collection rồi seed theo thứ tự cố định
   await Promise.all([User, Category, Recipe, Review, Favorite, MealPlan].map((model) => model.deleteMany({})));
 
   const ctx = {};

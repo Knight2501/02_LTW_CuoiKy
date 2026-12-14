@@ -1,4 +1,3 @@
-// server/src/seeds/reviews.seed.js
 import Review from '../models/Review.js';
 import { recalcRating } from '../controllers/reviews.controller.js';
 
@@ -15,7 +14,6 @@ export const seedReviews = async (ctx) => {
   const approved = ctx.recipes.filter((r) => r.status === 'approved');
   const docs = [];
   approved.forEach((recipe, i) => {
-    // 1–2 review từ các user khác tác giả
     const reviewers = ctx.users.filter((u) => String(u._id) !== String(recipe.authorId));
     const count = 1 + (i % 2);
     reviewers.slice(0, count).forEach((user, j) => {
@@ -24,11 +22,11 @@ export const seedReviews = async (ctx) => {
         userId: user._id,
         rating: RATINGS[(i + j) % RATINGS.length],
         comment: COMMENTS[(i + j) % COMMENTS.length],
-        isHidden: i === 1 && j === 1, // đúng 1 review bị ẩn
+        isHidden: i === 1 && j === 1,
       });
     });
   });
   const reviews = await Review.insertMany(docs);
-  for (const recipe of approved) await recalcRating(recipe._id); // tính lại ratingAvg/ratingCount
+  for (const recipe of approved) await recalcRating(recipe._id);
   return reviews;
 };

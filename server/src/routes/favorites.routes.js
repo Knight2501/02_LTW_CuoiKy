@@ -1,4 +1,3 @@
-// server/src/routes/favorites.routes.js
 import { Router } from 'express';
 import { listFavorites, favoriteIds, addFavorite, removeFavorite } from '../controllers/favorites.controller.js';
 import { requireAuth } from '../middleware/auth.js';

@@ -1,4 +1,3 @@
-// server/src/routes/reviews.routes.js
 import { Router } from 'express';
 import { listReviews, createReview, deleteReview } from '../controllers/reviews.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';

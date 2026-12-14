@@ -1,7 +1,5 @@
-// server/src/seeds/recipes.seed.js
 import Recipe from '../models/Recipe.js';
 
-// Chỉ dùng bộ tên nguyên liệu và đơn vị chuẩn (CONTRACT §10)
 const RECIPES = [
   { title: 'Trứng chiên hành lá', cat: 'Món chiên', by: 'member1@demo.com', time: 10, diff: 'easy', servings: 2, status: 'approved',
     img: '/uploads/seed-01-trung-chien-hanh-la.jpg',

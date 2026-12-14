@@ -1,4 +1,3 @@
-// server/src/validators/recipe.validator.js
 import { z } from 'zod';
 import { normalizeName } from '../utils/normalize.js';
 
@@ -7,7 +6,6 @@ const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const STATUSES = ['pending', 'approved', 'rejected'];
 
 const objectId = z.string().regex(OBJECT_ID, 'ID không hợp lệ');
-// Query string rỗng (?q=) coi như không truyền
 const optional = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
 
 const ingredientSchema = z.object({
@@ -21,7 +19,6 @@ const stepSchema = z.object({
   imageUrl: z.string().optional().default(''),
 });
 
-// POST/PUT /api/recipes
 export const recipeSchema = z.object({
   title: z.string().trim().min(3, 'Tiêu đề tối thiểu 3 ký tự').max(120, 'Tiêu đề tối đa 120 ký tự'),
   description: z.string().trim().max(2000, 'Mô tả tối đa 2000 ký tự').optional().default(''),
@@ -36,11 +33,9 @@ export const recipeSchema = z.object({
 
 const page = { page: optional(z.coerce.number().int().min(1)), limit: optional(z.coerce.number().int().min(1)) };
 
-// GET /api/recipes
 export const recipeListQuerySchema = z.object({
   q: optional(z.string().trim().max(120)),
   categoryId: optional(objectId),
-  // "easy,medium" -> ['easy','medium']
   difficulty: optional(
     z.string().transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean))
       .refine((arr) => arr.every((d) => DIFFICULTIES.includes(d)), 'Độ khó không hợp lệ')
@@ -51,19 +46,16 @@ export const recipeListQuerySchema = z.object({
   ...page,
 });
 
-// GET /api/recipes/mine
 export const mineQuerySchema = z.object({
   status: optional(z.string().refine((v) => STATUSES.includes(v), 'Trạng thái không hợp lệ')),
   ...page,
 });
 
-// GET /api/admin/recipes (mặc định pending)
 export const adminListQuerySchema = z.object({
   status: optional(z.string().refine((v) => STATUSES.includes(v), 'Trạng thái không hợp lệ')),
   ...page,
 });
 
-// PATCH /api/admin/recipes/:id/status — rejected bắt buộc có lý do
 export const statusSchema = z
   .object({
     status: z.string().refine((v) => ['approved', 'rejected'].includes(v), 'Trạng thái phải là approved hoặc rejected'),

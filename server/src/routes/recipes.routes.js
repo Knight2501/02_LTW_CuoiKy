@@ -1,7 +1,7 @@
-// server/src/routes/recipes.routes.js
 import { Router } from 'express';
 import {
   listRecipes,
+  showcaseRecipes,
   mineRecipes,
   getRecipe,
   createRecipe,
@@ -15,7 +15,7 @@ import { recipeSchema, recipeListQuerySchema, mineQuerySchema } from '../validat
 const router = Router();
 
 router.get('/recipes', validate(recipeListQuerySchema, 'query'), listRecipes);
-// /recipes/mine phải khai báo TRƯỚC /recipes/:id
+router.get('/recipes/showcase', showcaseRecipes);
 router.get('/recipes/mine', requireAuth, validate(mineQuerySchema, 'query'), mineRecipes);
 router.get('/recipes/:id', optionalAuth, getRecipe);
 router.post('/recipes', requireAuth, requireRole('member', 'admin'), validate(recipeSchema), createRecipe);

@@ -13,6 +13,6 @@ const reviewSchema = new Schema(
   { timestamps: true }
 );
 
-reviewSchema.index({ recipeId: 1, userId: 1 }, { unique: true }); // mỗi người 1 lần/món
+reviewSchema.index({ recipeId: 1, userId: 1 }, { unique: true });
 
 export default mongoose.model('Review', reviewSchema);
